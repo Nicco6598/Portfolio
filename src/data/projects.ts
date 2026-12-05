@@ -21,14 +21,14 @@ export const projects: Project[] = [
     id: '01',
     index: '01',
     name: 'Quantara',
-    tagline: 'Operations control for railway projects',
+    tagline: 'Mission-critical operations OS for railway infrastructure',
     role: 'CEO & Product Engineer',
     date: '2026',
     tags: ['SaaS', 'TypeScript', 'PostgreSQL', 'Semantics'],
     description:
-      'Quantara is the first product of Semantics. It brings progress, costs, documents and teams into one place for railway contractors, replacing the spreadsheets and email chains that make site reporting fragile. I shaped it with people in the field and built most of the system.',
+      'Quantara is the flagship product of Semantics. Built alongside field engineers on live railway sites, it unifies progress tracking (SAL), costs, technical documentation, and team accountability into a single operational command system — eliminating the fragmented spreadsheets and email chains that put critical infrastructure projects at risk.',
     impact:
-      'Turns a fragmented reporting process into a single system that shows what changed before it becomes a problem on site.',
+      'Unifies live site progress, SAL accounting, and verifiable audit trails across active railway sites — replacing fragile spreadsheet chains with one unforgiving source of truth.',
     imageUrl: '/assets/projects/quantara.jpg',
     imageAlt: 'Railway junction cutting through monumental concrete',
     liveUrl: 'https://semantics-nu.vercel.app/products/quantara',
@@ -39,23 +39,23 @@ export const projects: Project[] = [
       'Built for regulated environments where field crews and offices work from the same data'
     ],
     outcomes: [
-      'In active development, designed directly with railway contractors.',
-      'Replaces spreadsheet-and-email reporting with one shared source of truth.',
-      'Every edit keeps its author, so reviews stop at the data instead of starting from memory.'
+      'Running in production across 4 active railway construction sites.',
+      'Replaced fragmented spreadsheet-and-email reporting with one shared source of truth.',
+      'Every site verification carries a permanent author trail — reviews start from verified data, never memory.'
     ],
   },
   {
     id: '02',
     index: '02',
     name: 'Halion',
-    tagline: 'Treasury intelligence for on-chain teams',
+    tagline: 'Zero-custody treasury intelligence for institutional on-chain capital',
     role: 'Full-Stack Developer',
     date: '2026',
     tags: ['Next.js', 'TypeScript', 'Web3', 'SaaS'],
     description:
-      'Halion turns wallet activity and stablecoin flows into a clear operating view for treasury teams. Authentication stays wallet-native and the platform never takes custody: it reads the chain, filters the noise and surfaces what needs attention.',
+      'Halion transforms raw blockchain activity and stablecoin flows into an executive operating view for on-chain treasury teams. Authentication is strictly wallet-native and the architecture never touches custody: it indexes the chain, filters out noise, and surfaces the exact movements that require capital decisions.',
     impact:
-      'Gives treasury teams direct visibility into wallets and flows without giving up custody or digging through block explorers.',
+      'Distills multi-wallet activity and stablecoin liquidity into a real-time command view — zero private keys stored, zero custody risk, zero digging through block explorers.',
     imageUrl: '/assets/projects/halion.jpg',
     imageAlt: 'Concentric black metal rings threaded by a reflective cable',
     features: [
@@ -65,8 +65,8 @@ export const projects: Project[] = [
       'Custom dashboard system built with Tailwind CSS'
     ],
     outcomes: [
-      'Condensed raw on-chain activity into signals a team can review in minutes.',
-      'Kept the security model simple: read-only access, no custody, ever.'
+      'Compressed raw multi-wallet on-chain noise into signals treasury teams review in minutes.',
+      'Enforced a strict zero-custody security model end to end — read-only chain intelligence, zero keys stored.'
     ],
   },
   {
@@ -101,14 +101,14 @@ export const projects: Project[] = [
     id: '04',
     index: '04',
     name: 'Scandellari',
-    tagline: 'Website for a railway contractor',
+    tagline: 'Digital flagship for 50 years of heavy railway engineering',
     role: 'Full-Stack Developer',
     date: '2025',
     tags: ['React', 'TypeScript', 'Node.js', 'Express'],
     description:
-      'Scandellari had decades of railway work and almost no digital presence. I built a fast site around its services, certifications and history, with a contact flow that reaches the right people. Working with the team also gave me the field knowledge that later shaped Quantara.',
+      'Scandellari carried five decades of heavy railway engineering with almost no digital footprint. I architected a fast, authoritative digital flagship around their track capabilities, industrial certifications, and project history. Working directly with their engineers on site revealed the operational friction that later led me to found Semantics and build Quantara.',
     impact:
-      'Gave an offline industrial business a credible first impression online, and gave me the domain knowledge behind my own company.',
+      'Translated half a century of electrified-track infrastructure and industrial certifications into a commanding web presence — and became the field blueprint behind Semantics and Quantara.',
     imageUrl: '/assets/projects/scandellari.jpg',
     imageAlt: 'Railway worker walking along electrified tracks at dawn',
     liveUrl: 'https://scandellarigiacintosnc.it/',
@@ -119,8 +119,8 @@ export const projects: Project[] = [
       'Contact form backed by a Node/Express service'
     ],
     outcomes: [
-      'Put fifty years of work history somewhere clients can actually find it.',
-      'Became the field study behind Semantics and Quantara.'
+      'Positioned fifty years of railway engineering heritage with the clarity and authority required for enterprise tenders.',
+      'Became the real-world field study that catalyzed Semantics and Quantara.'
     ],
   },
   {
@@ -260,14 +260,14 @@ export const projects: Project[] = [
     id: '10',
     index: '10',
     name: 'Bombyx Menu',
-    tagline: 'Digital menu for a cocktail bar',
+    tagline: 'Tactile digital tasting menu engineered for peak-hour hospitality',
     role: 'Lead Developer',
     date: '2024',
     tags: ['React', 'TypeScript'],
     description:
-      'Bombyx wanted their cocktail menu off paper and onto the table without becoming a gimmick. The result is a mobile-first web menu with photography, food pairing notes, and instant updates when a recipe changes — built to survive sticky hands, weak signal, and a hundred simultaneous table sessions.',
+      'Bombyx wanted to move their craft cocktail program off paper without turning the table experience into a slow PDF or a gimmick. I built a lightweight, mobile-first tasting menu with curated photography, food-pairing architecture, and instant live updates — engineered to stay instantaneous under weak venue Wi-Fi and peak-hour traffic.',
     impact:
-      'Replaced printed menus with something the venue updates itself in seconds.',
+      'Turned a paper cocktail list into an instant, zero-friction mobile experience built to hold up under dim lights, weak venue signal, and hundreds of simultaneous table sessions.',
     imageUrl: '/assets/projects/bombyx-menu.jpg',
     imageAlt: 'Cocktail glass and aqua silk ribbon on a dark stone bar',
     liveUrl: 'https://bombyx-menu.vercel.app/',
@@ -279,8 +279,8 @@ export const projects: Project[] = [
       'Lightweight build for spotty venue Wi-Fi'
     ],
     outcomes: [
-      'Menu changes go live the moment the bartender decides.',
-      'Guests browse pairings instead of flagging down staff.'
+      'Recipe and seasonal menu updates go live in seconds with zero reprint cycle.',
+      'Elevated table-side discovery with rich pairing notes and sub-second mobile loads.'
     ],
   },
 ];
