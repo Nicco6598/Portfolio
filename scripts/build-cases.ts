@@ -104,7 +104,9 @@ function page(entry: Case, previous: Case, next: Case) {
     <main class="gallery-wrap case-exp" id="top">
       <section class="case-stage">
         <div class="case-stage__media">
-          ${picture({ media: entry.media, alt: project.imageAlt ?? project.name, sizes: '100vw', focus: entry.focus, eager: true })}
+          <div class="parallax-layer" data-parallax="0.11">
+            ${picture({ media: entry.media, alt: project.imageAlt ?? project.name, sizes: '100vw', focus: entry.focus, eager: true })}
+          </div>
         </div>
         <div class="case-stage__top">
           <span class="case-stage__badge"><span class="accent-dot" aria-hidden="true"></span>${escapeHtml(entry.status)}</span>
@@ -154,7 +156,9 @@ function page(entry: Case, previous: Case, next: Case) {
       <nav class="case-portals" aria-label="Cases" data-reveal>
         <a class="portal" href="/work/${previous.slug}/" data-prev>
           <div class="portal__media">
-            ${picture({ media: previous.media, alt: previous.project.imageAlt ?? previous.project.name, sizes: '(max-width: 720px) 100vw, 50vw', focus: previous.focus })}
+            <div class="parallax-layer" data-parallax="0.10">
+              ${picture({ media: previous.media, alt: previous.project.imageAlt ?? previous.project.name, sizes: '(max-width: 720px) 100vw, 50vw', focus: previous.focus })}
+            </div>
           </div>
           <div class="portal__overlay">
             <span class="portal__dir">← Previous</span>
@@ -163,7 +167,9 @@ function page(entry: Case, previous: Case, next: Case) {
         </a>
         <a class="portal" href="/work/${next.slug}/" data-next>
           <div class="portal__media">
-            ${picture({ media: next.media, alt: next.project.imageAlt ?? next.project.name, sizes: '(max-width: 720px) 100vw, 50vw', focus: next.focus })}
+            <div class="parallax-layer" data-parallax="0.10">
+              ${picture({ media: next.media, alt: next.project.imageAlt ?? next.project.name, sizes: '(max-width: 720px) 100vw, 50vw', focus: next.focus })}
+            </div>
           </div>
           <div class="portal__overlay">
             <span class="portal__dir">Next →</span>

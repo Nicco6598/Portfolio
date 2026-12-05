@@ -150,6 +150,37 @@ button {
   padding-inline: var(--pad);
 }
 
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 60;
+  background: var(--vermilion);
+  transform: scaleX(var(--scroll, 0));
+  transform-origin: left;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.parallax-layer {
+  position: absolute;
+  inset: -12% 0;
+  width: 100%;
+  height: 124%;
+  transform: translate3d(0, var(--py, 0px), 0);
+  will-change: transform;
+}
+
+.parallax-layer picture,
+.parallax-layer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* Floating Architectural Navbar -------------------------------------------- */
 
 .topbar {
@@ -787,23 +818,38 @@ button {
 
 .poster--obsidian {
   display: flex;
-  align-items: center;
-  padding: clamp(32px, 4.4vw, 60px);
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+  padding: clamp(32px, 4vw, 56px);
   background: var(--obsidian);
   color: var(--obsidian-ink);
   border: 1px solid var(--obsidian-line);
 }
 
+.obsidian-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--obsidian-dim);
+}
+
 .cap-list {
-  display: grid;
-  gap: clamp(18px, 2.2vw, 26px);
+  display: flex;
+  flex-direction: column;
   width: 100%;
+  border-top: 1px solid var(--obsidian-line);
 }
 
 .cap-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 16px;
+  gap: 12px 18px;
+  padding: clamp(16px, 1.9vw, 22px) 0;
+  border-bottom: 1px solid var(--obsidian-line);
   text-decoration: none;
   color: var(--obsidian-ink);
 }
@@ -829,18 +875,40 @@ button {
 
 .cap-text {
   display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 6px 14px;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
 }
 
 .cap-text strong {
-  font-size: clamp(20px, 2vw, 26px);
+  font-size: clamp(18px, 1.5vw, 22px);
   font-weight: 500;
   letter-spacing: -0.025em;
+  line-height: 1.15;
 }
 
 .cap-text small {
+  font-size: 13px;
+  color: var(--obsidian-dim);
+  line-height: 1.4;
+}
+
+.cap-meta {
+  font-size: 12px;
+  color: var(--obsidian-dim);
+  white-space: nowrap;
+}
+
+.cap-item--accent .cap-meta {
+  color: var(--vermilion);
+}
+
+.obsidian-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   font-size: 13px;
   color: var(--obsidian-dim);
 }
@@ -1000,6 +1068,14 @@ button {
   align-items: center;
   gap: 12px;
   margin-top: 24px;
+}
+
+.contact__note {
+  margin-top: 14px;
+  max-width: 48ch;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--obsidian-dim);
 }
 
 .kv {
@@ -1427,85 +1503,34 @@ button {
   }
 }
 
-html[data-js] .topbar {
-  opacity: 0;
-  transform: translate3d(0, -12px, 0);
+@keyframes hero-settle {
+  from {
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
 }
 
-html[data-js][data-ready] .topbar {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  transition: opacity 560ms var(--ease-out), transform 560ms var(--ease-out);
+@keyframes portrait-settle {
+  from {
+    transform: scale(1.04);
+  }
+  to {
+    transform: scale(1);
+  }
 }
 
-html[data-js] .poster--white {
-  opacity: 0;
-  transform: translate3d(0, 20px, 0);
+.poster--white {
+  animation: hero-settle 620ms var(--ease-out) both;
 }
 
-html[data-js][data-ready] .poster--white {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  transition: opacity 720ms var(--ease-out) 60ms, transform 720ms var(--ease-out) 60ms;
+.poster--vermilion img {
+  animation: portrait-settle 820ms var(--ease-out) both;
 }
 
-html[data-js] .poster--vermilion {
-  clip-path: inset(0 0 100% 0);
-}
-
-html[data-js][data-ready] .poster--vermilion {
-  clip-path: inset(0 0 0% 0);
-  transition: clip-path 820ms var(--ease-out) 120ms;
-}
-
-html[data-js] .poster--vermilion img {
-  transform: scale(1.09);
-}
-
-html[data-js][data-ready] .poster--vermilion img {
-  transform: scale(1);
-  transition: transform 1000ms var(--ease-out) 120ms;
-}
-
-html[data-js] .poster__headline,
-html[data-js] .poster__copy,
-html[data-js] .hero-specs,
-html[data-js] .poster__actions {
-  opacity: 0;
-  transform: translate3d(0, 14px, 0);
-}
-
-html[data-js][data-ready] .poster__headline {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  transition: opacity 640ms var(--ease-out) 160ms, transform 640ms var(--ease-out) 160ms;
-}
-
-html[data-js][data-ready] .poster__copy {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  transition: opacity 640ms var(--ease-out) 210ms, transform 640ms var(--ease-out) 210ms;
-}
-
-html[data-js][data-ready] .hero-specs {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  transition: opacity 640ms var(--ease-out) 260ms, transform 640ms var(--ease-out) 260ms;
-}
-
-html[data-js][data-ready] .poster__actions {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  transition: opacity 640ms var(--ease-out) 300ms, transform 640ms var(--ease-out) 300ms;
-}
-
-html[data-js] .case-stage__media img {
-  transform: scale(1.06);
-}
-
-html[data-js][data-ready] .case-stage__media img {
-  transform: scale(1);
-  transition: transform 960ms var(--ease-out);
+.case-stage__media img {
+  animation: portrait-settle 820ms var(--ease-out) both;
 }
 
 html[data-js] [data-reveal] {
@@ -1517,6 +1542,12 @@ html[data-js] [data-reveal].is-in {
   opacity: 1;
   transform: translate3d(0, 0, 0);
   transition: opacity 640ms var(--ease-out) var(--d, 0ms), transform 640ms var(--ease-out) var(--d, 0ms);
+}
+
+html[data-js] [data-drift].is-in {
+  transform: translate3d(0, var(--dy, 0px), 0);
+  transition: opacity 640ms var(--ease-out) var(--d, 0ms);
+  will-change: transform;
 }
 
 /* Responsive --------------------------------------------------------------- */
@@ -1581,6 +1612,14 @@ html[data-js] [data-reveal].is-in {
     align-items: flex-start;
   }
 
+  .cap-item {
+    grid-template-columns: 34px minmax(0, 1fr);
+  }
+
+  .cap-meta {
+    display: none;
+  }
+
   .case-stage {
     min-height: 440px;
   }
@@ -1591,19 +1630,32 @@ html[data-js] [data-reveal].is-in {
     scroll-behavior: auto;
   }
 
-  html[data-js] .topbar,
-  html[data-js] .poster--white,
-  html[data-js] .poster--vermilion,
-  html[data-js] .poster--vermilion img,
-  html[data-js] .poster__headline,
-  html[data-js] .poster__copy,
-  html[data-js] .hero-specs,
-  html[data-js] .poster__actions,
-  html[data-js] .case-stage__media img,
+  .scroll-progress {
+    display: none;
+  }
+
+  .parallax-layer {
+    position: relative;
+    inset: 0;
+    height: 100%;
+    transform: none;
+    will-change: auto;
+  }
+
+  html[data-js] [data-drift].is-in {
+    transform: none;
+    will-change: auto;
+  }
+
+  .poster--white,
+  .poster--vermilion img,
+  .case-stage__media img {
+    animation: none;
+  }
+
   html[data-js] [data-reveal] {
     opacity: 1;
     transform: none;
-    clip-path: none;
     transition: none;
   }
 

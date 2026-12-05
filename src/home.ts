@@ -2,17 +2,47 @@ import { createShell } from './core/shell';
 
 createShell();
 
-/** The address is never in the page source or DOM: decoded in memory only when opening the mail client. */
-function openMail() {
+/** The address is never in the page source or DOM: decoded in memory, copied silently, and passed to mailto. */
+async function openMail() {
   const button = document.querySelector<HTMLButtonElement>('[data-mail-open]');
+  const note = document.querySelector<HTMLElement>('[data-mail-note]');
   if (!button?.dataset.m) return;
+
   const address = [...atob(button.dataset.m)].reverse().join('');
-  location.href = `mailto:${address}`;
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(address);
+    copied = true;
+  } catch {
+    /* clipboard blocked: still proceed with mail client */
+  }
+
+  const link = document.createElement('a');
+  link.href = `mailto:${address}`;
+  link.style.display = 'none';
+  document.body.append(link);
+  link.click();
+  link.remove();
+
+  const original = button.dataset.label ?? button.textContent ?? 'Send an email ↗';
+  button.dataset.label = original;
+  button.textContent = copied ? 'Copied · Opening mail ↗' : 'Opening mail ↗';
+
+  if (note) {
+    note.textContent = copied
+      ? 'Opening your mail client — address also copied to clipboard. Paste it in the To field if your client didn’t open.'
+      : 'Opening your mail client.';
+    note.hidden = false;
+  }
+
+  window.setTimeout(() => {
+    button.textContent = original;
+  }, 5000);
 }
 
 document.addEventListener('click', (event) => {
   if ((event.target as Element).closest('[data-mail-open]')) {
-    openMail();
+    void openMail();
   }
 });
 

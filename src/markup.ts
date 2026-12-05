@@ -40,6 +40,7 @@ interface TopbarOptions {
 }
 
 export const topbar = ({ page, backHref, crumb }: TopbarOptions) => `
+    <div class="scroll-progress" aria-hidden="true"></div>
     <header class="topbar">
       <div class="topbar__inner">
         <div class="topbar__left">
@@ -77,7 +78,9 @@ function featuredWork(entry: Case) {
   const { project } = entry;
   return `
           <a class="work-hero" href="${caseHref(entry.slug)}" data-reveal>
-            ${picture({ media: entry.media, alt: project.imageAlt ?? project.name, sizes: '(max-width: 900px) 100vw, 90vw', focus: entry.focus, eager: true })}
+            <div class="parallax-layer" data-parallax="0.11">
+              ${picture({ media: entry.media, alt: project.imageAlt ?? project.name, sizes: '(max-width: 900px) 100vw, 90vw', focus: entry.focus, eager: true })}
+            </div>
             <div class="work-hero__overlay">
               <div class="work-hero__text">
                 <p class="work-hero__tag"><span class="accent-dot" aria-hidden="true"></span>Semantics · 4 railway sites</p>
@@ -92,9 +95,11 @@ function featuredWork(entry: Case) {
 function workCard(entry: Case, index: number) {
   const { project } = entry;
   return `
-          <a class="work-tile" href="${caseHref(entry.slug)}" data-reveal style="--d:${index * 70}ms">
+          <a class="work-tile" href="${caseHref(entry.slug)}" data-reveal${index === 1 ? ' data-drift="22"' : ''} style="--d:${index * 70}ms">
             <div class="work-tile__media">
-              ${picture({ media: entry.media, alt: project.imageAlt ?? project.name, sizes: '(max-width: 720px) 100vw, 33vw', focus: entry.focus })}
+              <div class="parallax-layer" data-parallax="0.10">
+                ${picture({ media: entry.media, alt: project.imageAlt ?? project.name, sizes: '(max-width: 720px) 100vw, 33vw', focus: entry.focus })}
+              </div>
             </div>
             <div class="work-tile__top">
               <span class="mono">${esc(project.date)}</span>
@@ -135,7 +140,9 @@ export function homeContent() {
         </div>
 
         <figure class="poster poster--vermilion">
-          <img src="/media/portrait-1024.jpg" alt="Marco Niccolini" width="1024" height="1536" decoding="async" fetchpriority="high" style="object-position:50% 24%" />
+          <div class="parallax-layer" data-parallax="0.11">
+            <img src="/media/portrait-1024.jpg" alt="Marco Niccolini" width="1024" height="1536" decoding="async" fetchpriority="high" style="object-position:50% 24%" />
+          </div>
           <figcaption class="poster__sig">
             ${DOT_MARK}
             <span>Marco Niccolini</span>
@@ -163,39 +170,54 @@ export function homeContent() {
           </div>
         </div>
 
-        <div class="poster poster--obsidian" data-reveal style="--d:90ms">
+        <div class="poster poster--obsidian" data-reveal data-drift="18" style="--d:90ms">
+          <div class="obsidian-head">
+            <span>Semantics Studio</span>
+            <span class="mono">Products &amp; Practice</span>
+          </div>
+
           <ul class="cap-list">
             <li>
               <a class="cap-item cap-item--accent" href="${caseHref('quantara')}">
                 <span class="cap-icon">${ICON.rail}</span>
-                <span class="cap-text"><strong>Quantara</strong><small>Live on 4 railway sites</small></span>
+                <span class="cap-text"><strong>Quantara</strong><small>Operations OS for railway contractors</small></span>
+                <span class="cap-meta mono">4 railway sites ↗</span>
               </a>
             </li>
             <li>
               <div class="cap-item">
                 <span class="cap-icon">${ICON.signal}</span>
-                <span class="cap-text"><strong>Kora</strong><small>Zero-signal field operations</small></span>
+                <span class="cap-text"><strong>Kora</strong><small>Offline-first field operations without signal</small></span>
+                <span class="cap-meta mono">Exploration</span>
               </div>
             </li>
             <li>
               <div class="cap-item">
                 <span class="cap-icon">${ICON.layers}</span>
-                <span class="cap-text"><strong>Product Strategy</strong><small>Discovery to production</small></span>
+                <span class="cap-text"><strong>Product Strategy</strong><small>From field discovery to production release</small></span>
+                <span class="cap-meta mono">Discovery → Ship</span>
               </div>
             </li>
             <li>
               <div class="cap-item">
                 <span class="cap-icon">${ICON.code}</span>
-                <span class="cap-text"><strong>Custom Software</strong><small>Operational web systems</small></span>
+                <span class="cap-text"><strong>Custom Software</strong><small>Web applications, dashboards &amp; APIs</small></span>
+                <span class="cap-meta mono">Full-stack</span>
               </div>
             </li>
             <li>
               <div class="cap-item">
                 <span class="cap-icon">${ICON.spark}</span>
-                <span class="cap-text"><strong>Pragmatic AI</strong><small>Measurable automation</small></span>
+                <span class="cap-text"><strong>Pragmatic AI</strong><small>Targeted automation with measurable ROI</small></span>
+                <span class="cap-meta mono">Workflows</span>
               </div>
             </li>
           </ul>
+
+          <div class="obsidian-foot">
+            <p>Commission software and proprietary SaaS under one roof.</p>
+            <a class="pill pill--outline-light" href="${caseHref('quantara')}">Explore Quantara ↗</a>
+          </div>
         </div>
       </section>
 
@@ -264,6 +286,7 @@ export function homeContent() {
               <div class="contact__actions">
                 <button class="pill pill--light" type="button" data-mail-open data-m="${mail}">Send an email ↗</button>
               </div>
+              <p class="contact__note" data-mail-note aria-live="polite" hidden></p>
             </div>
 
             <dl class="kv kv--dark">
