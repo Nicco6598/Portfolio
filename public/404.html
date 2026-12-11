@@ -4,24 +4,32 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
-    <title>File not found — Marco Niccolini</title>
+    <meta name="color-scheme" content="dark" />
+    <title>Page not found — Marco Niccolini</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <style>
-      html, body { margin: 0; height: 100%; background: #d3d6ec; color: #0a19a0; font: 14px/1.6 ui-monospace, 'Cascadia Mono', Menlo, monospace; }
-      main { box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; min-height: 100%; padding: clamp(16px, 3vw, 40px); }
-      h1 { margin: 0; font-size: clamp(56px, 14vw, 200px); font-weight: 700; line-height: 0.9; letter-spacing: -0.04em; }
-      p { margin: 20px 0 0; font-size: 16px; }
-      a { color: inherit; }
-      span { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+      html, body { margin: 0; min-height: 100%; background: #000; color: #f2f2f0; font: 17px/1.55 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; }
+      main { box-sizing: border-box; display: grid; grid-template-rows: auto 1fr auto; min-height: 100svh; padding: 16px clamp(16px, 3.2vw, 46px) 32px; }
+      .mono { font-family: 'Geist Mono', ui-monospace, 'Cascadia Mono', Menlo, monospace; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+      header { display: flex; justify-content: space-between; align-items: center; min-height: 40px; }
+      .body { align-self: end; padding-block: 64px; }
+      .idx { margin: 0 0 24px; font-weight: 300; font-size: clamp(64px, 9vw, 160px); line-height: 0.8; letter-spacing: -0.04em; color: rgba(242, 242, 240, 0.14); }
+      h1 { margin: 0; font-weight: 300; font-size: clamp(48px, 9vw, 140px); line-height: 0.95; letter-spacing: -0.05em; text-wrap: balance; }
+      p { margin: 24px 0 0; max-width: 46ch; color: #8a8a86; }
+      a { color: inherit; text-underline-offset: 4px; }
+      header a { text-decoration: none; }
+      footer { border-top: 1px solid #262626; padding-top: 16px; color: #8a8a86; }
     </style>
   </head>
   <body>
     <main>
-      <span>Error 404</span>
-      <div>
-        <h1>File not found.</h1>
-        <p>Nothing is stored at this address. <a href="/">Back to the menu</a>.</p>
+      <header class="mono"><a href="/">Marco Niccolini</a><a href="/">← Index</a></header>
+      <div class="body">
+        <p class="idx" aria-hidden="true">404</p>
+        <h1>This page does not exist.</h1>
+        <p>The address may have changed. The work is still here: <a href="/#work">see selected work</a> or <a href="/">go to the index</a>.</p>
       </div>
+      <footer class="mono">Milano, Italy</footer>
     </main>
   </body>
 </html>
