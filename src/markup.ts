@@ -1,313 +1,322 @@
 import { cases, caseHref, type Case } from './content.ts';
 import { escapeHtml as esc, picture } from './core/media.ts';
+import { splitWords } from './core/split.ts';
 
 /**
  * Build-time markup, shared by Vite (home) and scripts/build-cases.ts (case pages).
  * Plain strings, no DOM: pages are complete HTML before any script runs.
  */
 
-export const HEAD_SCRIPT = `<script>
-      try {
-        var r = document.documentElement;
-        r.dataset.js = '';
-        var theme = localStorage.getItem('nicco:theme:v4');
-        r.dataset.theme = theme === 'light' ? 'light' : 'dark';
-      } catch (e) {}
-    </script>`;
+export const HEAD_SCRIPT = `<script>document.documentElement.dataset.js = '';</script>`;
 
-export const DOT_MARK = `<svg class="dot-mark" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-  <circle cx="12" cy="4" r="2.2" />
-  <circle cx="19" cy="8.5" r="1.6" />
-  <circle cx="19" cy="15.5" r="2.2" />
-  <circle cx="12" cy="20" r="1.6" />
-  <circle cx="5" cy="15.5" r="2.2" />
-  <circle cx="5" cy="8.5" r="1.6" />
-  <circle cx="12" cy="12" r="2.6" />
-</svg>`;
-
-const ICON = {
-  rail: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v18M17 3v18M7 8h10M7 14h10M5 21h14"/></svg>`,
-  signal: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-7 6 14 3-7h4"/></svg>`,
-  layers: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
-  code: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
-  spark: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg>`,
-};
+/** Full-screen menu for small screens (home only). Big numbered links, same index language as the rails. */
+const MENU = `
+    <div class="menu" id="menu" data-menu>
+      <nav class="menu__nav wrap" aria-label="Menu">
+        <a class="menu__link" href="#work" style="--i:0"><span class="menu__n">01</span>Work</a>
+        <a class="menu__link" href="#semantics" style="--i:1"><span class="menu__n">02</span>Semantics</a>
+        <a class="menu__link" href="#engineering" style="--i:2"><span class="menu__n">03</span>Engineering</a>
+        <a class="menu__link" href="#method" style="--i:3"><span class="menu__n">04</span>Method</a>
+        <a class="menu__link" href="#contact" style="--i:4"><span class="menu__n">05</span>Contact</a>
+      </nav>
+      <div class="menu__foot wrap t-label">
+        <span>CEO, Semantics · Milano</span>
+        <a class="link-u" href="https://wearesemantics.com/" target="_blank" rel="noreferrer">wearesemantics.com ↗</a>
+      </div>
+    </div>`;
 
 interface TopbarOptions {
   page: 'home' | 'case';
   backHref?: string;
-  crumb?: string;
 }
 
-export const topbar = ({ page, backHref, crumb }: TopbarOptions) => `
-    <div class="scroll-progress" aria-hidden="true"></div>
+export const topbar = ({ page, backHref }: TopbarOptions) => `
+    <a class="skip-link t-label" href="#top">Skip to content</a>
     <header class="topbar">
       <div class="topbar__inner">
-        <div class="topbar__left">
-          ${backHref ? `<a class="topbar__back" href="${backHref}" aria-label="Back to Work">← <span>Work</span></a>` : ''}
-          <a class="topbar__brand" href="/">${DOT_MARK}<span>Marco Niccolini</span></a>
-          ${crumb ? `<span class="topbar__crumb">${esc(crumb)}</span>` : ''}
-        </div>
+        <a class="topbar__brand" href="/">Marco Niccolini</a>
         ${
           page === 'home'
-            ? `<nav class="nav-dock" aria-label="Primary">
+            ? `<nav class="topbar__nav" aria-label="Primary">
           <a href="#work">Work</a>
           <a href="#semantics">Semantics</a>
-          <a href="#experience">Experience</a>
+          <a href="#engineering">Engineering</a>
+          <a href="#method">Method</a>
           <a href="#contact">Contact</a>
-        </nav>`
-            : ''
+        </nav>
+        <button class="topbar__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>Menu</button>`
+            : `<a class="topbar__back" href="${backHref ?? '/#work'}">← Index</a>`
         }
-        <div class="topbar__utils">
-          <span class="topbar__time">Milano <time data-clock></time></span>
-          <button class="theme-toggle" type="button" data-act="theme" aria-label="Toggle theme"><span class="theme-toggle__dot" aria-hidden="true"></span><span data-label="theme"></span></button>
+      </div>
+      <span class="topbar__progress" aria-hidden="true"></span>
+    </header>${page === 'home' ? MENU : ''}`;
+
+/** Shared rail index label: "01 — Work". Cols 1–3 at >=900px. */
+export const railIdx = (n: string) => `<p class="rail__idx" aria-hidden="true" data-n="${n}"></p>`;
+
+export const siteFooter = (index = '04') => `
+    <footer class="site-footer" id="contact">
+      <div class="wrap">
+        <div class="rail__head grid">
+          ${railIdx(index)}
+          <div class="site-footer__main">
+            <p class="t-label is-dim">Working on something hard?</p>
+            <button class="contact__hello" type="button" data-mail-open data-m="${btoa([...'nicco6598@gmail.com'].reverse().join(''))}">Say hello <span aria-hidden="true">↗</span></button>
+            <p class="contact__note t-label" data-mail-note aria-live="polite" hidden></p>
+          </div>
+        </div>
+        <div class="site-footer__cols grid t-label">
+          <span>Replies within 72 hours</span>
+          <span class="site-footer__links">
+            <a class="link-u" href="https://github.com/Nicco6598" target="_blank" rel="noreferrer">GitHub ↗</a>
+            <a class="link-u" href="https://www.linkedin.com/in/marconiccolini-/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
+            <a class="link-u" href="https://wearesemantics.com/" target="_blank" rel="noreferrer">Semantics ↗</a>
+          </span>
+          <span>Milano <time data-clock></time></span>
+          <span>© <span data-year></span> — <a class="link-u" href="#top">Back to top ↑</a></span>
         </div>
       </div>
-    </header>`;
+    </footer>`;
 
 export function fillHome(html: string) {
   return html
     .replace('<!--@head-->', HEAD_SCRIPT)
     .replace('<!--@topbar-->', topbar({ page: 'home' }))
-    .replace('<!--@home-->', homeContent());
+    .replace('<!--@home-->', homeContent())
+    .replace('<!--@footer-->', siteFooter('06'));
 }
 
 // Home -------------------------------------------------------------------------
 
-function featuredWork(entry: Case) {
-  const { project } = entry;
+const proof: Record<string, string> = {
+  quantara: 'In production on 4 railway sites · 50 ms to save a SAL',
+  halion: 'Zero keys stored · wallet noise turned into signals reviewed in minutes',
+  scandellari: 'Fifty years of railway engineering, ready for enterprise tenders',
+  bombyx: 'Menu changes go live on save · built for patchy venue Wi-Fi',
+};
+
+function workRow(entry: Case, index: number) {
+  const { project, slug } = entry;
+  const n = String(index + 1).padStart(2, '0');
+  const tags = project.tags.filter((t) => t !== 'Semantics').slice(0, 3).join(' · ');
   return `
-          <a class="work-hero" href="${caseHref(entry.slug)}" data-reveal>
-            <div class="parallax-layer" data-parallax="0.11">
-              ${picture({ media: entry.media, alt: project.imageAlt ?? project.name, sizes: '(max-width: 900px) 100vw, 90vw', focus: entry.focus, eager: true })}
+          <a class="work" href="${caseHref(slug)}" data-reveal>
+            <span class="work__idx t-label" id="w-${slug}" aria-hidden="true">${n} / ${String(cases.length).padStart(2, '0')}</span>
+            <div class="work__text">
+              <h3 class="work__name"><span>${esc(project.name)}</span></h3>
+              <p class="work__tag t-body">${esc(project.tagline)}</p>
+              <p class="work__proof">${esc(proof[slug] ?? '')}</p>
+              <p class="work__meta t-label">${esc(project.date)} · ${esc(tags)}</p>
+              <span class="work__go t-label">View case <span aria-hidden="true">→</span></span>
             </div>
-            <div class="work-hero__overlay">
-              <div class="work-hero__text">
-                <p class="work-hero__tag"><span class="accent-dot" aria-hidden="true"></span>Semantics · 4 railway sites</p>
-                <h3 class="work-hero__title">${esc(project.name)}</h3>
-                <p class="work-hero__sub">Operations OS for railway infrastructure.</p>
-              </div>
-              <span class="pill pill--light">Open case study</span>
-            </div>
+            <figure class="work__fig" data-media style="view-transition-name: media-${slug}; view-transition-class: media">
+              ${picture({ media: entry.media, alt: project.imageAlt ?? project.name, sizes: '(max-width: 900px) 100vw, 50vw', focus: entry.focus, eager: index === 0 }).replace('<img ', '<img data-parallax ')}
+            </figure>
           </a>`;
 }
 
-function workCard(entry: Case, index: number) {
-  const { project } = entry;
-  return `
-          <a class="work-tile" href="${caseHref(entry.slug)}" data-reveal${index === 1 ? ' data-drift="22"' : ''} style="--d:${index * 70}ms">
-            <div class="work-tile__media">
-              <div class="parallax-layer" data-parallax="0.10">
-                ${picture({ media: entry.media, alt: project.imageAlt ?? project.name, sizes: '(max-width: 720px) 100vw, 33vw', focus: entry.focus })}
-              </div>
-            </div>
-            <div class="work-tile__top">
-              <span class="mono">${esc(project.date)}</span>
-              <span class="work-tile__status">${esc(entry.status)}</span>
-            </div>
-            <div class="work-tile__bottom">
-              <div class="work-tile__text">
-                <h3>${esc(project.name)}</h3>
-                <p class="work-tile__tagline">${esc(project.tagline)}</p>
-              </div>
-              <span class="work-tile__arrow" aria-hidden="true">↗</span>
-            </div>
-          </a>`;
-}
+/** Section rail header: big index cols 1–3, title cols 4–12. */
+const railHead = (n: string, title: string, id: string) => `
+          <header class="rail__head grid">
+            ${railIdx(n)}
+            <h2 class="rail__title t-h1" id="${id}" data-split data-reveal>${splitWords(title)}</h2>
+          </header>`;
+
+const experience = [
+  {
+    period: '2026 — Now',
+    org: 'Semantics',
+    role: 'CEO & Founder',
+    items: [
+      'Quantara live across 4 active railway sites',
+      'Kora and Sygil in development, alongside client software',
+      'Strategy, UI/UX, and full-stack engineering under one roof',
+    ],
+  },
+  {
+    period: '2024 — 2026',
+    org: 'Independent',
+    role: 'Principal Product Engineer',
+    items: [
+      `<a href="${caseHref('halion')}">Halion</a> — zero-custody institutional Web3 treasury`,
+      `<a href="${caseHref('scandellari')}">Scandellari</a> — digital flagship for 50 years of railway engineering`,
+      `<a href="${caseHref('bombyx')}">Bombyx</a> — peak-hour hospitality software`,
+    ],
+  },
+  {
+    period: 'Until 2024',
+    org: 'Capgemini Engineering',
+    role: 'Software Engineer',
+    items: [
+      'Blockchain ticketing turning redeemed tickets into permanent digital artworks',
+      'Full-stack Web3 and low-latency web architectures at enterprise scale',
+      'Production delivery for regulated, high-traffic environments',
+    ],
+  },
+];
+
+const numbers = [
+  { n: '4', count: true, cap: 'Railway sites running Quantara' },
+  { n: '8', count: true, cap: 'Months from first commit to production' },
+  { n: '2026', count: false, cap: 'Semantics founded' },
+];
+
+const capabilities = ['Operational SaaS', 'Custom software', 'Product design', 'Pragmatic AI'];
+
+const products = [
+  { name: 'Quantara', status: 'Live · 4 railway sites', desc: 'Cost and document control for railway contractors.' },
+  { name: 'Kora', status: 'In development', desc: 'Condominium life: assembly votes by millesimi, water readings, fire-safety registers.' },
+  { name: 'Kora Desk', status: 'In development', desc: 'The administrator’s desktop: buildings, units and budgets, offline.' },
+  { name: 'Sygil', status: 'Prototype', desc: 'A passport for AI agents: your preferences, signed skills, permissions per agent.' },
+];
+
+interface Stat { n: string; unit?: string; cap: string; note: string }
+export const perf: Stat[] = [
+  { n: '759', unit: 'ms', cap: 'Cold start', note: 'From double-click to a usable app.' },
+  { n: '50', unit: 'ms', cap: 'SAL save', note: 'Against a 150 ms budget.' },
+  { n: '17', unit: 'ms', cap: 'Search', note: 'Across 30,000 tariff items.' },
+  { n: '8', unit: '×', cap: 'Release checks', note: 'Faster: from 195 s to 23 s.' },
+];
+const pace: Stat[] = [
+  { n: '146', cap: 'Releases', note: 'Since April 2026.' },
+  { n: '2', unit: 'days', cap: 'Release cadence', note: 'On average, every one gated.' },
+  { n: '516', cap: 'Test files', note: 'Guarding every number.' },
+  { n: '1', cap: 'Founder', note: 'Who sits with the site accountants.' },
+];
+
+export const stat = (s: Stat, i: number) => `
+            <div class="stat" data-reveal style="--i:${i}">
+              <p class="stat__n"><span data-count="${s.n}">${s.n}</span>${s.unit ? `<span class="stat__u">${s.unit}</span>` : ''}</p>
+              <p class="stat__cap t-label">${s.cap}</p>
+              <p class="stat__note">${s.note}</p>
+            </div>`;
+
+export const security: [string, string][] = [
+  ['Sign-in bound to the machine', 'The login key is generated inside the PC’s security chip and never leaves it. A stolen password, on its own, opens nothing.'],
+  ['Post-quantum, already', 'Connections negotiate hybrid X25519 + ML-KEM-768 key exchange. Every licence carries two signatures, Ed25519 and ML-DSA-65: forging one means breaking both. Years ahead of the 2030 NIST deadline.'],
+  ['Numbers that cannot drift', 'Totals are computed in Rust on the desktop and balanced to the cent against golden fixtures. AI explains a finding; it never certifies a number.'],
+  ['History you cannot rewrite', 'Append-only audit and an exclusive lock on every SAL. No silent merges, no last-write-wins.'],
+  ['Your data, in Europe, alone', 'EU-only hosting, each company isolated from the next, legal acceptances signed by the device. Works offline for three days on a site with no signal.'],
+];
+const principles: [string, string][] = [
+  ['Field first', 'I sit with project managers and site accountants before I draw a screen. The product speaks their words.'],
+  ['End to end', 'Strategy, interface, Rust core, cloud. One head, no hand-offs, no lost context.'],
+  ['Deterministic where it matters', 'Code does the maths. AI reads, drafts and explains; it does not decide.'],
+  ['Gates over trust', 'Types, tests, design-system and UI audits run on every change, mine or an agent’s. Red means it does not ship.'],
+];
+export const row = ([title, text]: [string, string], i: number) => `
+              <li class="row" data-reveal style="--i:${i}">
+                <h3 class="row__title">${title}</h3>
+                <p class="row__text t-body">${text}</p>
+              </li>`;
 
 export function homeContent() {
-  const [quantara, ...others] = cases;
-  const mail = btoa([...'nicco6598@gmail.com'].reverse().join(''));
-
   return `
-      <section class="gallery-wrap hero-posters">
-        <div class="poster poster--white">
-          <div class="poster__top">
-            <h1 class="poster__headline">Complex work.<br />Clear systems.</h1>
-            <p class="poster__copy">Designer, engineer, and CEO of Semantics. Turning messy, critical operations into software people rely on.</p>
-          </div>
-
-          <dl class="hero-specs">
-            <div><dt>Role</dt><dd>CEO &amp; Founder, Semantics</dd></div>
-            <div><dt>Flagship</dt><dd>Quantara · 4 active railway sites</dd></div>
-            <div><dt>Base</dt><dd>Milano, Italy</dd></div>
-          </dl>
-
-          <div class="poster__actions">
-            <a class="pill pill--solid" href="#work">Selected work</a>
-            <a class="pill pill--outline" href="https://wearesemantics.com/" target="_blank" rel="noreferrer">wearesemantics.com ↗</a>
-          </div>
+      <section class="hero wrap" aria-label="Introduction">
+        <h1 class="hero__name t-display" data-split data-reveal data-intro>${splitWords('Marco Niccolini')}</h1>
+        <div class="hero__meta grid t-label">
+          <span>Product engineer &amp; designer</span>
+          <a class="link-u" href="https://wearesemantics.com/" target="_blank" rel="noreferrer">CEO, Semantics ↗</a>
+          <span>Milano, Italy</span>
+          <a class="link-u" href="#work">Selected work ↓</a>
         </div>
-
-        <figure class="poster poster--vermilion">
-          <div class="parallax-layer" data-parallax="0.11">
-            <img src="/media/portrait-1024.jpg" alt="Marco Niccolini" width="1024" height="1536" decoding="async" fetchpriority="high" style="object-position:50% 24%" />
-          </div>
-          <figcaption class="poster__sig">
-            ${DOT_MARK}
-            <span>Marco Niccolini</span>
-          </figcaption>
-        </figure>
-      </section>
-
-      <section class="gallery-wrap work-section" id="work" aria-labelledby="work-heading">
-        <h2 class="section-heading" id="work-heading" data-reveal>Selected work</h2>
-        ${featuredWork(quantara)}
-        <div class="work-tiles">
-          ${others.map((entry, i) => workCard(entry, i)).join('\n          ')}
-        </div>
-      </section>
-
-      <section class="gallery-wrap semantics-posters" id="semantics" aria-labelledby="semantics-heading">
-        <div class="poster poster--luminous" data-reveal style="--d:0ms">
-          <h2 class="poster__display" id="semantics-heading">Software for<br />work that<br />cannot stop.</h2>
-          <div class="poster__bottom">
-            <div class="poster__bl">
-              <p class="poster__sub">Semantics · Milano.<br />Strategy, design, and engineering.</p>
-              <a class="pill pill--outline" href="https://wearesemantics.com/" target="_blank" rel="noreferrer">wearesemantics.com</a>
+        <div class="intro grid" id="about">
+          <div class="intro__text">
+            <div class="intro__top" data-reveal>
+              <p class="intro__statement t-h2">I build software for work that cannot stop.</p>
+              <p class="t-body">Before founding Semantics I built enterprise blockchain and high-performance web products at Capgemini Engineering, then shipped my own products end to end as an independent. Today I lead Semantics, a product studio in Milano.</p>
+              <a class="btn btn--primary" href="#contact">Let’s talk</a>
             </div>
-            <div class="poster__mark-br">${DOT_MARK}</div>
+            <div class="numbers">
+              ${numbers
+                .map(
+                  (item, i) => `
+              <div class="numbers__item" data-reveal style="--i:${i}">
+                <span class="numbers__n"${item.count ? ` data-count="${item.n}"` : ''}>${item.n}</span>
+                <span class="numbers__cap t-label">${item.cap}</span>
+              </div>`,
+                )
+                .join('')}
+            </div>
+          </div>
+          <figure class="intro__figure" data-media data-reveal>
+            <picture><img src="/media/portrait-1024.jpg" alt="Portrait of Marco Niccolini" width="1024" height="1536" decoding="async" fetchpriority="high" data-parallax /></picture>
+          </figure>
+        </div>
+      </section>
+
+      <section class="rail work-sec" id="work" aria-labelledby="work-heading">
+        <div class="wrap">${railHead('01', 'Selected work', 'work-heading')}
+          <div class="work-list">${cases.map(workRow).join('')}
           </div>
         </div>
+      </section>
 
-        <div class="poster poster--obsidian" data-reveal data-drift="18" style="--d:90ms">
-          <div class="obsidian-head">
-            <span>Semantics Studio</span>
-            <span class="mono">Products &amp; Practice</span>
-          </div>
-
-          <ul class="cap-list">
-            <li>
-              <a class="cap-item cap-item--accent" href="${caseHref('quantara')}">
-                <span class="cap-icon">${ICON.rail}</span>
-                <span class="cap-text"><strong>Quantara</strong><small>Operations OS for railway contractors</small></span>
-                <span class="cap-meta mono">4 railway sites ↗</span>
-              </a>
-            </li>
-            <li>
-              <div class="cap-item">
-                <span class="cap-icon">${ICON.signal}</span>
-                <span class="cap-text"><strong>Kora</strong><small>Offline-first field operations without signal</small></span>
-                <span class="cap-meta mono">Exploration</span>
-              </div>
-            </li>
-            <li>
-              <div class="cap-item">
-                <span class="cap-icon">${ICON.layers}</span>
-                <span class="cap-text"><strong>Product Strategy</strong><small>From field discovery to production release</small></span>
-                <span class="cap-meta mono">Discovery → Ship</span>
-              </div>
-            </li>
-            <li>
-              <div class="cap-item">
-                <span class="cap-icon">${ICON.code}</span>
-                <span class="cap-text"><strong>Custom Software</strong><small>Web applications, dashboards &amp; APIs</small></span>
-                <span class="cap-meta mono">Full-stack</span>
-              </div>
-            </li>
-            <li>
-              <div class="cap-item">
-                <span class="cap-icon">${ICON.spark}</span>
-                <span class="cap-text"><strong>Pragmatic AI</strong><small>Targeted automation with measurable ROI</small></span>
-                <span class="cap-meta mono">Workflows</span>
-              </div>
-            </li>
+      <section class="sem" id="semantics" aria-labelledby="sem-heading">
+        <div class="wrap sem__in">
+          <p class="sem__idx" aria-hidden="true">02</p>
+          <h2 class="sem__title t-h1" id="sem-heading" data-split data-reveal>${splitWords('Software for work that cannot stop.')}</h2>
+          <p class="sem__lead t-body" data-reveal style="--i:2">Semantics is the product studio I founded in Milano in 2026. Strategy, design and engineering under one roof: our own products, and software for companies whose work cannot stop.</p>
+          <ul class="sem__products">
+            ${products
+              .map(
+                (p, i) => `
+            <li data-reveal style="--i:${i + 3}">
+              <span class="sem__status t-label">${p.status}</span>
+              <span class="sem__name">${p.name}</span>
+              <span class="sem__desc">${p.desc}</span>
+            </li>`,
+              )
+              .join('')}
           </ul>
+          <p class="sem__caps t-label">${capabilities.join(' · ')}</p>
+          <a class="btn sem__btn" href="https://wearesemantics.com/" target="_blank" rel="noreferrer">wearesemantics.com ↗</a>
+        </div>
+      </section>
 
-          <div class="obsidian-foot">
-            <p>Commission software and proprietary SaaS under one roof.</p>
-            <a class="pill pill--outline-light" href="${caseHref('quantara')}">Explore Quantara ↗</a>
+      <section class="rail eng" id="engineering" aria-labelledby="eng-heading">
+        <div class="wrap">${railHead('03', 'Fast, and hard to break.', 'eng-heading')}
+          <div class="stats grid">${perf.map(stat).join('')}
+          </div>
+          <div class="rows-block grid">
+            <p class="rows-block__intro t-h2" data-reveal>Most business software stops at a password and a cookie. <span class="is-dim">Quantara doesn’t.</span></p>
+            <ul class="rows">${security.map(row).join('')}
+            </ul>
           </div>
         </div>
       </section>
 
-      <section class="gallery-wrap exp-section" id="experience" aria-labelledby="experience-heading">
-        <div class="track-poster" data-reveal>
-          <h2 class="section-heading" id="experience-heading">Track record</h2>
-
-          <div class="track-list">
-            <article class="track-band" data-reveal style="--d:0ms">
-              <span class="track-band__period mono">2026 — Now</span>
-              <div class="track-band__org">
-                <h3>Semantics</h3>
-                <p class="track-band__role">CEO &amp; Founder</p>
-                <a class="track-band__link" href="https://wearesemantics.com/" target="_blank" rel="noreferrer">wearesemantics.com ↗</a>
-              </div>
-              <div class="track-band__body">
-                <p class="track-band__lead">Mission-critical operational software.</p>
-                <ul class="track-band__items">
-                  <li>Quantara live across 4 active railway sites</li>
-                  <li>Kora offline-first field operations in exploration</li>
-                  <li>Strategy, UI/UX, and full-stack engineering under one roof</li>
-                </ul>
-              </div>
-            </article>
-
-            <article class="track-band" data-reveal style="--d:70ms">
-              <span class="track-band__period mono">2024 — 2026</span>
-              <div class="track-band__org">
-                <h3>Independent</h3>
-                <p class="track-band__role">Principal Product Engineer</p>
-              </div>
-              <div class="track-band__body">
-                <p class="track-band__lead">Zero-to-one products shipped end to end.</p>
-                <ul class="track-band__items">
-                  <li><a href="${caseHref('halion')}">Halion</a> — zero-custody institutional Web3 treasury</li>
-                  <li><a href="${caseHref('scandellari')}">Scandellari</a> — digital flagship for 50 years of railway engineering</li>
-                  <li><a href="${caseHref('bombyx')}">Bombyx</a> — peak-hour hospitality software</li>
-                </ul>
-              </div>
-            </article>
-
-            <article class="track-band" data-reveal style="--d:140ms">
-              <span class="track-band__period mono">Until 2024</span>
-              <div class="track-band__org">
-                <h3>Capgemini Engineering</h3>
-                <p class="track-band__role">Software Engineer</p>
-              </div>
-              <div class="track-band__body">
-                <p class="track-band__lead">Enterprise blockchain and high-performance web.</p>
-                <ul class="track-band__items">
-                  <li>Blockchain ticketing turning redeemed tickets into permanent digital artworks</li>
-                  <li>Full-stack Web3 and low-latency web architectures at enterprise scale</li>
-                  <li>Production delivery for regulated, high-traffic environments</li>
-                </ul>
-              </div>
-            </article>
+      <section class="rail method" id="method" aria-labelledby="method-heading">
+        <div class="wrap">${railHead('04', 'One founder. A fleet of agents.', 'method-heading')}
+          <div class="rows-block grid">
+            <p class="rows-block__intro t-h2" data-reveal>I design the system and write the critical code myself: money, sync, security. <span class="is-dim">AI agents I orchestrate build the rest, and nothing ships until it clears the gates.</span></p>
+          </div>
+          <div class="stats grid">${pace.map(stat).join('')}
+          </div>
+          <div class="rows-block grid">
+            <ul class="rows">${principles.map(row).join('')}
+            </ul>
           </div>
         </div>
       </section>
 
-      <section class="gallery-wrap contact-section" id="contact" aria-labelledby="contact-heading">
-        <footer class="footer-poster" data-reveal>
-          <div class="footer-poster__top">
-            <div class="footer-poster__lead">
-              <h2 class="footer-poster__title" id="contact-heading">Let’s build something that lasts.</h2>
-              <div class="contact__actions">
-                <button class="pill pill--light" type="button" data-mail-open data-m="${mail}">Send an email ↗</button>
-              </div>
-              <p class="contact__note" data-mail-note aria-live="polite" hidden></p>
+      <section class="rail exp" id="experience" aria-labelledby="exp-heading">
+        <div class="wrap">${railHead('05', 'Track record', 'exp-heading')}
+          ${experience
+            .map(
+              (row, i) => `
+          <article class="exp__row grid" data-reveal style="--i:${i}">
+            <span class="exp__period t-label">${row.period}</span>
+            <div class="exp__org">
+              <h3 class="exp__name">${esc(row.org)}</h3>
+              <span class="exp__role t-label">${esc(row.role)}</span>
             </div>
-
-            <dl class="kv kv--dark">
-              <div><dt>Replies</dt><dd>Within 72 hours</dd></div>
-              <div><dt>Based in</dt><dd>Milano · <time data-clock></time></dd></div>
-              <div>
-                <dt>Links</dt>
-                <dd class="contact__links">
-                  <a href="https://github.com/Nicco6598" target="_blank" rel="noreferrer">GitHub ↗</a>
-                  <a href="https://www.linkedin.com/in/marconiccolini-/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
-                  <a href="https://wearesemantics.com/" target="_blank" rel="noreferrer">Semantics ↗</a>
-                </dd>
-              </div>
-            </dl>
-          </div>
-
-          <div class="footer-poster__bar">
-            <span class="footer-poster__brand">${DOT_MARK}<span>Marco Niccolini</span></span>
-            <span class="footer-poster__mantra">Complex work. Clear systems.</span>
-            <span class="mono">© <span data-year></span> · Milano</span>
-          </div>
-        </footer>
+            <ul class="exp__list t-body">
+              ${row.items.map((item) => `<li>${item}</li>`).join('\n              ')}
+            </ul>
+          </article>`,
+            )
+            .join('')}
+        </div>
       </section>`;
 }

@@ -8,7 +8,8 @@ const go = (selector: string) => {
 };
 
 const back = () => {
-  location.href = '/#work';
+  const slug = document.querySelector<HTMLElement>('main[data-slug]')?.dataset.slug;
+  location.href = slug ? `/#w-${slug}` : '/#work';
 };
 
 document.addEventListener('click', (event) => {

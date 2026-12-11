@@ -1,15 +1,17 @@
 # marconiccolini.com
 
 Portfolio of Marco Niccolini, designer and engineer, CEO and founder of Semantics.
-Concept: **a console**. A terminal crossed with a handheld, rebuilt for today: flat colour screens,
-hairlines, a list with one moving selection, photographs redrawn with ordered dithering.
-Complex work, clear systems.
+
+Concept: **editorial, dark, typographic.** A black page, a name set enormous, mono labels,
+real photography, real numbers, a numbered index of work and case studies laid out like
+a printed feature. Black and white plus one blue. The full system is in [DESIGN.md](DESIGN.md).
 
 ## Stack
 
-- Vite, TypeScript, no UI framework, no animation library: WAAPI, CSS and a canvas.
+- Vite, TypeScript, no UI framework, no animation library: CSS transitions, CSS scroll-driven
+  animations and cross-document View Transitions, with a few lines of TypeScript to trigger them.
 - Static multi-page output, deployed as Cloudflare Workers static assets (`wrangler.jsonc`).
-- Two typefaces, both self-hosted through Fontsource: Pixelify Sans (display, a crisp variable pixel font) and Geist Mono (text).
+- Two typefaces, self-hosted through Fontsource: Geist (display and prose) and Geist Mono (labels).
 
 ## Commands
 
@@ -22,32 +24,33 @@ pnpm lint
 
 ## How it works
 
-- The home is one page with six screens (menu, work, semantics, about, contact, settings),
-  routed by the URL hash. The screens are plain HTML generated at build time from
-  `src/content.ts`, so everything is crawlable before any script runs.
-- The case pages are separate static pages, so every case keeps its own URL.
-- Photographs are cropped to their box, reduced to luminance and thresholded against an 8x8 Bayer
-  matrix on a canvas. The luminance is cached, so switching theme repaints without decoding
-  anything again. Each frame is a threshold pass, so the picture is alive: it compiles in dot by dot
-  when it appears, and a pool of light follows the pointer (`src/core/dither.ts`). Six themes: Cobalt (default) and Mono are 1-bit, Lime uses three shades, DMG,
-  Amber and Phosphor four. A theme declares its palette with `--s0`…`--s3` and `--shades`.
-- Keyboard: arrows or `J`/`K` move, `→`/`Enter` opens, `←`/`Esc` goes back, `1`–`9` jump, `T` theme,
-  `M` sound. On a case page: `P`/`N` previous and next, `O` toggles the original photograph.
-- Preferences (theme, scanlines, sound) live in `localStorage`; sound and scanlines are off by default.
+- **Markup at build time.** The home is filled from `src/markup.ts` by a Vite plugin, the case
+  pages are written by `scripts/build-cases.ts` into `work/<slug>/`. Every page is complete
+  HTML before any script runs, so everything is crawlable and nothing re-renders on load.
+- **Content in one place.** Projects live in `src/data/projects.ts`; `src/content.ts` picks
+  the curated cases and their cover crops.
+- **Motion** (`src/core/motion.ts`, `src/styles/motion.css`). Only `transform` and `opacity`
+  are animated, so every frame stays on the compositor at 120 Hz:
+  - headlines are split into words at build time (`src/core/split.ts`) and slide up line by line;
+  - blocks reveal once through a single `IntersectionObserver`;
+  - image parallax is a CSS scroll-driven animation (`animation-timeline: view()`), no scroll loop in JS;
+  - the cover and title of a case morph between the index and the case page with
+    cross-document View Transitions (`view-transition-name: media-<slug>` / `title-<slug>`);
+  - `prefers-reduced-motion` turns all of it off; hover effects exist only on fine pointers.
+- **Email** is never in the HTML: the contact button carries it encoded and opens the mail client.
+- Keyboard on a case page: `Esc`/`←` back to the index, `N`/`→` next case, `P` previous.
 
 ## Where things live
 
 | Path | What |
 |---|---|
-| `index.html` | The home shell, meta and structured data. Markers are filled by `src/markup.ts` |
-| `src/markup.ts` | Build-time markup shared by the home and the case pages |
-| `src/home.ts`, `src/case.ts` | Entry points: menu, router and keys; case page behaviour |
-| `src/core/` | Shell, themes, dithering, page wipe, typewriter, sound |
-| `src/style.css` | Palettes, layout and every component |
-| `src/content.ts` | Which projects are shown and their cover |
-| `src/data/projects.ts` | Project copy |
-| `scripts/build-cases.ts` | Generates `work/<slug>/index.html` (not committed) |
-| `public/media/` | Optimised images (AVIF + JPEG, 800 and 1448 wide) |
+| `DESIGN.md` | Tokens, type scale, grid, shared classes, motion hooks |
+| `src/markup.ts` | Topbar, footer and home markup |
+| `scripts/build-cases.ts` | Case study pages and their SEO |
+| `src/styles/` | `base` (tokens, type, grid, shared), `motion`, `home`, `case` |
+| `src/core/` | `shell` (fonts, clock), `motion`, `split`, `media` (responsive pictures) |
+| `public/media/` | Optimised covers (AVIF + JPEG, 800 and 1448 px) and portrait |
+| `source-media/` | Original images |
 | `public/_redirects` | 301s from the previous site's `/projects/*` URLs |
 
 ## Adding a case

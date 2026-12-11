@@ -1,0 +1,217 @@
+const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+const numberFormat = new Intl.NumberFormat('en-GB');
+
+function startCount(el: HTMLElement) {
+  const target = Number(el.dataset.count);
+  if (!Number.isFinite(target)) return;
+  const final = numberFormat.format(target);
+  const start = performance.now();
+  const duration = 1100;
+  const step = (now: number) => {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = numberFormat.format(Math.round(target * eased));
+    if (t < 1) requestAnimationFrame(step);
+    else el.textContent = final;
+  };
+  requestAnimationFrame(step);
+}
+
+/** Fallback for browsers without scroll-driven animations: one rAF-throttled listener, cached geometry. */
+function initParallaxFallback() {
+  if (CSS.supports('animation-timeline: view()')) return;
+  const imgs = [...document.querySelectorAll<HTMLElement>('img[data-parallax]')];
+  if (!imgs.length) return;
+  type Box = { top: number; h: number };
+  const boxes = new Map<HTMLElement, Box>();
+  const visible = new Set<HTMLElement>();
+  const measure = () => {
+    const sy = window.scrollY;
+    for (const img of imgs) {
+      const host = img.parentElement;
+      if (!host) continue;
+      const r = host.getBoundingClientRect();
+      boxes.set(img, { top: r.top + sy, h: r.height });
+    }
+  };
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const sy = window.scrollY;
+    const vh = window.innerHeight;
+    for (const img of visible) {
+      const b = boxes.get(img);
+      if (!b) continue;
+      const p = Math.min(1, Math.max(0, (sy + vh - b.top) / (vh + b.h)));
+      img.style.translate = `0 ${(-8 + 16 * p).toFixed(3)}%`;
+    }
+  };
+  const schedule = () => {
+    if (!ticking && visible.size) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  };
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) visible.add(e.target as HTMLElement);
+        else visible.delete(e.target as HTMLElement);
+      }
+      schedule();
+    },
+    { rootMargin: '10% 0px' },
+  );
+  measure();
+  for (const img of imgs) {
+    io.observe(img);
+    img.addEventListener('load', () => {
+      measure();
+      schedule();
+    });
+  }
+  new ResizeObserver(() => {
+    measure();
+    schedule();
+  }).observe(document.body);
+  window.addEventListener('scroll', schedule, { passive: true });
+}
+
+function initTopbar() {
+  const root = document.documentElement;
+  let lastY = window.scrollY;
+  let hidden = false;
+  let scrolled = false;
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const y = window.scrollY;
+    const delta = y - lastY;
+    const nowScrolled = y > 40;
+    if (nowScrolled !== scrolled) {
+      scrolled = nowScrolled;
+      root.classList.toggle('is-scrolled', scrolled);
+    }
+    if (!hidden && delta > 8 && y > 120) {
+      hidden = true;
+      root.classList.add('is-scrolled-down');
+      lastY = y;
+    } else if (hidden && (delta < -8 || y <= 120)) {
+      hidden = false;
+      root.classList.remove('is-scrolled-down');
+      lastY = y;
+    } else if (Math.abs(delta) > 8) {
+      lastY = y;
+    }
+  };
+  update();
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    },
+    { passive: true },
+  );
+}
+
+/** Elements that morph through a view transition must not also fade in. */
+function markTransitionTargets() {
+  const mark = () => {
+    document.querySelectorAll<HTMLElement>('[style*="view-transition-name"]').forEach((el) => {
+      el.classList.add('is-in');
+      el.querySelectorAll('[data-reveal], [data-media]').forEach((c) => c.classList.add('is-in'));
+    });
+  };
+  const nav = (window as unknown as { navigation?: { activation?: { from?: unknown } } }).navigation;
+  if (nav?.activation?.from && 'startViewTransition' in document) mark();
+  window.addEventListener('pagereveal', (e) => {
+    if ((e as Event & { viewTransition?: unknown }).viewTransition) mark();
+  });
+}
+
+/** Resolves once an incoming view transition is under way (or at once when there is none). */
+function transitionSettled(): Promise<void> {
+  const nav = (window as unknown as { navigation?: { activation?: { from?: unknown } } }).navigation;
+  if (!nav?.activation?.from || !('startViewTransition' in document)) return Promise.resolve();
+  return new Promise((resolve) => {
+    const timer = window.setTimeout(resolve, 700);
+    window.addEventListener(
+      'pagereveal',
+      (e) => {
+        const vt = (e as Event & { viewTransition?: { ready: Promise<void> } }).viewTransition;
+        if (!vt) return resolve();
+        vt.ready.then(
+          () => window.setTimeout(resolve, 140),
+          () => resolve(),
+        );
+        window.clearTimeout(timer);
+      },
+      { once: true },
+    );
+  });
+}
+
+export function initMotion() {
+  const root = document.documentElement;
+  root.dataset.js = '';
+  initTopbar();
+
+  const targets = [...document.querySelectorAll<HTMLElement>('[data-reveal], [data-media]')];
+  const intro = [...document.querySelectorAll<HTMLElement>('[data-intro]')];
+  const counts = [...document.querySelectorAll<HTMLElement>('[data-count]')];
+
+  if (reduceQuery.matches || !('IntersectionObserver' in window)) {
+    for (const el of [...targets, ...intro]) el.classList.add('is-in');
+    for (const el of counts) el.textContent = numberFormat.format(Number(el.dataset.count));
+    root.dataset.ready = '';
+    return;
+  }
+
+  for (const el of counts) {
+    const final = numberFormat.format(Number(el.dataset.count));
+    el.style.minWidth = `${final.length}ch`;
+    el.style.display ||= 'inline-block';
+    el.textContent = numberFormat.format(0);
+  }
+
+  markTransitionTargets();
+  initParallaxFallback();
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const el = entry.target as HTMLElement;
+        el.classList.add('is-in');
+        observer.unobserve(el);
+        if (el.dataset.count !== undefined) startCount(el);
+      }
+    },
+    { threshold: 0.12, rootMargin: '0px 0px -8% 0px' },
+  );
+  const introSet = new Set(intro);
+  for (const el of targets) if (!introSet.has(el) && !el.classList.contains('is-in')) observer.observe(el);
+  for (const el of counts) observer.observe(el);
+
+  // Safety net: never leave something in view hidden if the observer fires late.
+  window.setTimeout(() => {
+    for (const el of targets) {
+      if (el.classList.contains('is-in')) continue;
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) el.classList.add('is-in');
+    }
+  }, 2500);
+
+  const fontsReady = document.fonts?.ready ?? Promise.resolve();
+  const fonts = Promise.race([fontsReady, new Promise((r) => setTimeout(r, 250))]);
+  void Promise.all([fonts, transitionSettled()]).then(() => {
+    requestAnimationFrame(() => {
+      root.dataset.ready = '';
+      for (const el of intro) el.classList.add('is-in');
+    });
+  });
+}

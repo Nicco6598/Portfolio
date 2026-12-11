@@ -24,24 +24,26 @@ export const projects: Project[] = [
     tagline: 'Mission-critical operations OS for railway infrastructure',
     role: 'CEO & Product Engineer',
     date: '2026',
-    tags: ['SaaS', 'TypeScript', 'PostgreSQL', 'Semantics'],
+    tags: ['Rust', 'Tauri', 'TypeScript', 'SQLite'],
     description:
       'Quantara is the flagship product of Semantics. Built alongside field engineers on live railway sites, it unifies progress tracking (SAL), costs, technical documentation, and team accountability into a single operational command system — eliminating the fragmented spreadsheets and email chains that put critical infrastructure projects at risk.',
     impact:
-      'Unifies live site progress, SAL accounting, and verifiable audit trails across active railway sites — replacing fragile spreadsheet chains with one unforgiving source of truth.',
+      'From first commit to 4 live railway sites in eight months, built by a founder who sits with the site accountants and ships with a fleet of AI agents behind strict quality gates.',
     imageUrl: '/assets/projects/quantara.jpg',
     imageAlt: 'Railway junction cutting through monumental concrete',
     liveUrl: 'https://semantics-nu.vercel.app/products/quantara',
     features: [
-      'One shared record of progress, costs, and documents per project',
-      'Change tracking that surfaces differences before they escalate',
-      'Accountability trail: who decided, who verified, what is missing',
-      'Built for regulated environments where field crews and offices work from the same data'
+      'Local-first: the numbers live in SQLite on the desktop and are computed in Rust, balanced to the cent against golden fixtures',
+      'Margin per tariff item, straight from invoices (actual cost) and delivery notes (committed cost)',
+      'Append-only audit and an exclusive lock on every SAL: no silent merges, no last-write-wins',
+      'Works offline for three days on a site with no signal, then syncs 38 tables to the cloud in real time',
+      'AI explains the control findings; it never certifies a number'
     ],
     outcomes: [
       'Running in production across 4 active railway construction sites.',
       'Replaced fragmented spreadsheet-and-email reporting with one shared source of truth.',
-      'Every site verification carries a permanent author trail — reviews start from verified data, never memory.'
+      'Every site verification carries a permanent author trail — reviews start from verified data, never memory.',
+      '516 test files and 146 tagged releases: shipped every two days on average since April 2026.'
     ],
   },
   {
@@ -55,7 +57,7 @@ export const projects: Project[] = [
     description:
       'Halion transforms raw blockchain activity and stablecoin flows into an executive operating view for on-chain treasury teams. Authentication is strictly wallet-native and the architecture never touches custody: it indexes the chain, filters out noise, and surfaces the exact movements that require capital decisions.',
     impact:
-      'Distills multi-wallet activity and stablecoin liquidity into a real-time command view — zero private keys stored, zero custody risk, zero digging through block explorers.',
+      'A treasury team sees every wallet and stablecoin position in one live view, without handing over a single key: Halion reads the chain and never holds custody.',
     imageUrl: '/assets/projects/halion.jpg',
     imageAlt: 'Concentric black metal rings threaded by a reflective cable',
     features: [
@@ -65,8 +67,8 @@ export const projects: Project[] = [
       'Custom dashboard system built with Tailwind CSS'
     ],
     outcomes: [
-      'Compressed raw multi-wallet on-chain noise into signals treasury teams review in minutes.',
-      'Enforced a strict zero-custody security model end to end — read-only chain intelligence, zero keys stored.'
+      'Turned raw activity across many wallets into a short list of movements that need a capital decision.',
+      'Zero custody by design: read-only access to the chain, sign-in with a wallet, no private keys stored anywhere.'
     ],
   },
   {
@@ -108,7 +110,7 @@ export const projects: Project[] = [
     description:
       'Scandellari carried five decades of heavy railway engineering with almost no digital footprint. I architected a fast, authoritative digital flagship around their track capabilities, industrial certifications, and project history. Working directly with their engineers on site revealed the operational friction that later led me to found Semantics and build Quantara.',
     impact:
-      'Translated half a century of electrified-track infrastructure and industrial certifications into a commanding web presence — and became the field blueprint behind Semantics and Quantara.',
+      'Fifty years of electrified-track work, certifications and projects, made clear enough to earn trust in a tender. Their railway sites are where Quantara began.',
     imageUrl: '/assets/projects/scandellari.jpg',
     imageAlt: 'Railway worker walking along electrified tracks at dawn',
     liveUrl: 'https://scandellarigiacintosnc.it/',
@@ -119,8 +121,8 @@ export const projects: Project[] = [
       'Contact form backed by a Node/Express service'
     ],
     outcomes: [
-      'Positioned fifty years of railway engineering heritage with the clarity and authority required for enterprise tenders.',
-      'Became the real-world field study that catalyzed Semantics and Quantara.'
+      'Certifications, capabilities and project history up front, written for the people who read tenders.',
+      'Time on their sites showed me the problem that Semantics and Quantara now solve.'
     ],
   },
   {
@@ -267,7 +269,7 @@ export const projects: Project[] = [
     description:
       'Bombyx wanted to move their craft cocktail program off paper without turning the table experience into a slow PDF or a gimmick. I built a lightweight, mobile-first tasting menu with curated photography, food-pairing architecture, and instant live updates — engineered to stay instantaneous under weak venue Wi-Fi and peak-hour traffic.',
     impact:
-      'Turned a paper cocktail list into an instant, zero-friction mobile experience built to hold up under dim lights, weak venue signal, and hundreds of simultaneous table sessions.',
+      'Turned a paper cocktail list into a menu guests open at the table, built to stay quick in dim light and on weak venue signal.',
     imageUrl: '/assets/projects/bombyx-menu.jpg',
     imageAlt: 'Cocktail glass and aqua silk ribbon on a dark stone bar',
     liveUrl: 'https://bombyx-menu.vercel.app/',
@@ -279,8 +281,8 @@ export const projects: Project[] = [
       'Lightweight build for spotty venue Wi-Fi'
     ],
     outcomes: [
-      'Recipe and seasonal menu updates go live in seconds with zero reprint cycle.',
-      'Elevated table-side discovery with rich pairing notes and sub-second mobile loads.'
+      'Seasonal changes go live the moment they are saved. No reprints.',
+      'Every drink has its own page with photography and pairing notes, light enough for patchy venue Wi-Fi.'
     ],
   },
 ];

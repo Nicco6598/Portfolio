@@ -7,7 +7,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_URL, cases, type Case } from '../src/content.ts';
 import { escapeHtml, picture } from '../src/core/media.ts';
-import { DOT_MARK, HEAD_SCRIPT, topbar } from '../src/markup.ts';
+import { splitWords } from '../src/core/split.ts';
+import { HEAD_SCRIPT, perf, row, security, siteFooter, stat, topbar } from '../src/markup.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -15,7 +16,8 @@ function seo(entry: Case) {
   const { project } = entry;
   const url = `${SITE_URL}/work/${entry.slug}/`;
   const title = `${project.name} — Marco Niccolini`;
-  const description = `${project.name}: ${project.tagline}. ${project.impact}`;
+  const full = `${project.name}: ${project.tagline}. ${project.impact}`;
+  const description = full.length > 200 ? `${full.slice(0, full.lastIndexOf(' ', 196))}…` : full;
   const image = `${SITE_URL}/media/${entry.media}-1448.jpg`;
   const schema = {
     '@context': 'https://schema.org',
@@ -33,7 +35,22 @@ function seo(entry: Case) {
         creator: { '@id': `${SITE_URL}/#person` },
         ...(project.liveUrl ? { sameAs: project.liveUrl } : {}),
       },
-      { '@type': 'Person', '@id': `${SITE_URL}/#person`, name: 'Marco Niccolini', url: `${SITE_URL}/` },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Marco Niccolini', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Work', item: `${SITE_URL}/#work` },
+          { '@type': 'ListItem', position: 3, name: project.name, item: url },
+        ],
+      },
+      {
+        '@type': 'Person',
+        '@id': `${SITE_URL}/#person`,
+        name: 'Marco Niccolini',
+        url: `${SITE_URL}/`,
+        jobTitle: 'CEO & Founder, Semantics',
+        sameAs: ['https://github.com/Nicco6598', 'https://www.linkedin.com/in/marconiccolini-/', 'https://wearesemantics.com/'],
+      },
     ],
   };
   const meta = (attribute: string, keyName: string, value: string) =>
@@ -57,36 +74,55 @@ function seo(entry: Case) {
     <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>`;
 }
 
-function page(entry: Case, previous: Case, next: Case) {
+function page(entry: Case, previous: Case, next: Case, index: number) {
   const { project } = entry;
+  const slug = entry.slug;
   const isSemantics = project.tags.includes('Semantics');
-  const links = [
-    project.liveUrl && `<a class="pill pill--light" href="${project.liveUrl}" target="_blank" rel="noreferrer">Visit ${escapeHtml(project.name)} ↗</a>`,
-    project.githubUrl && `<a class="pill pill--outline-light" href="${project.githubUrl}" target="_blank" rel="noreferrer">Source ↗</a>`,
-  ].filter(Boolean);
-  const darkLinks = [
-    project.liveUrl && `<a class="pill pill--light" href="${project.liveUrl}" target="_blank" rel="noreferrer">Visit ${escapeHtml(project.name)} ↗</a>`,
-    project.githubUrl && `<a class="pill pill--outline-light" href="${project.githubUrl}" target="_blank" rel="noreferrer">Source ↗</a>`,
-  ].filter(Boolean);
-  const stack = project.tags.filter((tag) => tag !== 'Semantics').join(' · ');
-  const row = (label: string, value: string) => `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`;
-
-  const ceoBlock = isSemantics
-    ? `<div class="case-founder">
-            <p>I founded Semantics and lead it as CEO — ${escapeHtml(project.name)} was shaped on site with railway engineers and built end to end.</p>
-            <a class="pill pill--outline-light" href="https://wearesemantics.com/" target="_blank" rel="noreferrer">wearesemantics.com ↗</a>
-          </div>`
-    : '';
+  const stackTags = project.tags.filter((tag) => tag !== 'Semantics');
+  const num = (n: number) => String(n).padStart(2, '0');
+  const hasDot = entry.status === 'In service' || entry.status === 'Live';
+  const outcomes = project.outcomes ?? [project.impact];
+  const [firstSentence, ...restSentences] = project.description.split(/(?<=[.!?])\s+/);
+  const rest = restSentences.join(' ');
 
   const features = (project.features ?? [])
     .map(
       (feature, i) => `
-          <div class="arch-tile" data-reveal style="--d:${i * 60}ms">
-            <span class="arch-tile__num mono">${String(i + 1).padStart(2, '0')}</span>
-            <p class="arch-tile__text">${escapeHtml(feature)}</p>
-          </div>`,
+            <li class="case-row" data-reveal style="--i:${Math.min(i, 8)}">
+              <span class="case-row__idx t-label">${num(i + 1)}</span>
+              <p class="case-row__text">${escapeHtml(feature)}</p>
+            </li>`,
     )
     .join('');
+
+  const outcomeItems = outcomes
+    .map(
+      (item, i) => `
+            <li class="case-row" data-reveal style="--i:${Math.min(i, 8)}">
+              <span class="case-row__idx t-label">${num(i + 1)}</span>
+              <p class="case-row__text">${escapeHtml(item)}</p>
+            </li>`,
+    )
+    .join('');
+
+  const founder = isSemantics
+    ? `
+            <p class="case-founder t-body" data-reveal style="--i:2">I founded Semantics and lead it as CEO. ${escapeHtml(project.name)} was shaped on site with railway engineers and built end to end. <a class="link-u t-label" href="https://wearesemantics.com/" target="_blank" rel="noreferrer">wearesemantics.com ↗</a></p>`
+    : '';
+
+  const actions = [
+    project.liveUrl && `<a class="btn btn--primary" href="${project.liveUrl}" target="_blank" rel="noreferrer">Visit ${escapeHtml(project.name)} ↗</a>`,
+    project.githubUrl && `<a class="btn btn--line" href="${project.githubUrl}" target="_blank" rel="noreferrer">Source ↗</a>`,
+  ].filter(Boolean);
+
+  const credit = (...pairs: [string, string][]) =>
+    `<div class="case-credit">${pairs.map(([label, value]) => `<dt class="t-label">${label}</dt><dd class="t-body">${escapeHtml(value)}</dd>`).join('')}</div>`;
+  // Section numbers follow what is actually on the page: Context, [System], Outcome, Credits, Next, Contact.
+  let sec = 0;
+  const nextNum = () => num(++sec);
+
+  const edHead = (n: string, title: string) =>
+    `<p class="rail__idx ed__idx" aria-hidden="true" data-n="${n}"></p><h2 class="ed__title t-h1">${title}</h2>`;
 
   return `<!doctype html>
 <html lang="en">
@@ -94,98 +130,115 @@ function page(entry: Case, previous: Case, next: Case) {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     ${seo(entry)}
-    <meta name="theme-color" content="#050507" />
+    <meta name="theme-color" content="#000" />
     ${HEAD_SCRIPT}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/style.css" />
+    <script type="speculationrules">{"prerender":[{"where":{"or":[{"href_matches":"/work/*"},{"href_matches":"/"}]},"eagerness":"moderate"}]}</script>
   </head>
   <body>
-    ${topbar({ page: 'case', backHref: '/#work', crumb: project.name })}
-    <main class="gallery-wrap case-exp" id="top">
-      <section class="case-stage">
-        <div class="case-stage__media">
-          <div class="parallax-layer" data-parallax="0.11">
-            ${picture({ media: entry.media, alt: project.imageAlt ?? project.name, sizes: '100vw', focus: entry.focus, eager: true })}
-          </div>
+    ${topbar({ page: 'case', backHref: `/#w-${slug}` })}
+    <main class="case" id="top" data-slug="${slug}">
+      <header class="case-hero wrap">
+        <div class="case-meta grid t-label" data-reveal data-intro>
+          <span>Case ${num(index + 1)} / ${num(cases.length)}</span>
+          <span>${escapeHtml(project.date)}</span>
+          <span class="case-meta__status">${hasDot ? '<i class="case-dot" aria-hidden="true"></i>' : ''}${escapeHtml(entry.status)}</span>
+          <span>${escapeHtml(project.role)}</span>
         </div>
-        <div class="case-stage__top">
-          <span class="case-stage__badge"><span class="accent-dot" aria-hidden="true"></span>${escapeHtml(entry.status)}</span>
-          <span class="case-stage__year mono">${escapeHtml(project.date)}</span>
+        <h1 class="case-title t-display" data-split data-reveal data-intro aria-label="${escapeHtml(project.name)}">${splitWords(project.name)}</h1>
+        <div class="case-hero__row grid">
+          <p class="case-tagline t-h2" data-reveal data-intro style="--i:2">${escapeHtml(project.tagline)}</p>
+          <ul class="case-pills" data-reveal data-intro style="--i:3">
+            ${stackTags.map((tag) => `<li class="pill">${escapeHtml(tag)}</li>`).join('\n            ')}          </ul>
         </div>
-        <div class="case-stage__bottom">
-          <div>
-            <h1 class="case-stage__title">${escapeHtml(project.name)}</h1>
-            <p class="case-stage__tagline">${escapeHtml(project.tagline)}</p>
-          </div>
-          ${links.length ? `<div class="case-stage__actions">${links.join('')}</div>` : ''}
-        </div>
+      </header>
+
+      <figure class="case-cover" data-media style="view-transition-name: media-${slug}; view-transition-class: media">
+        ${picture({ media: entry.media, alt: project.imageAlt ?? project.name, sizes: '100vw', focus: entry.focus, eager: true }).replace('<img ', '<img data-parallax ')}
+      </figure>
+
+      <section class="case-lead wrap grid">
+        <p class="case-lead__text t-h2" data-reveal>${escapeHtml(project.impact)}</p>
       </section>
 
-      <section class="case-posters">
-        <div class="case-poster case-poster--brief" data-reveal style="--d:0ms">
-          <p class="case-poster__lead">${escapeHtml(project.impact)}</p>
-          <p class="case-poster__prose">${escapeHtml(project.description)}</p>
-        </div>
-
-        <div class="case-poster ${isSemantics ? 'case-poster--vermilion' : 'case-poster--obsidian'}" data-reveal style="--d:90ms">
-          <dl class="case-specs">
-            ${row('Year', project.date)}
-            ${row('Role', project.role)}
-            ${row('Stack', stack)}
-            ${row('Status', entry.status)}
-          </dl>
-          ${ceoBlock}
-        </div>
-      </section>
-
-      <section class="case-arch" data-reveal>
-        <h2 class="section-heading">System architecture</h2>
-        <div class="arch-grid">
-          ${features}
-        </div>
-      </section>
-
-      <section class="case-outcomes" data-reveal>
-        <h2 class="case-outcomes__heading">Outcome</h2>
-        <ul class="outcomes-list">
-          ${(project.outcomes ?? [project.impact]).map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
-        </ul>
-        ${darkLinks.length ? `<div class="case-outcomes__actions">${darkLinks.join('')}</div>` : ''}
-      </section>
-
-      <nav class="case-portals" aria-label="Cases" data-reveal>
-        <a class="portal" href="/work/${previous.slug}/" data-prev>
-          <div class="portal__media">
-            <div class="parallax-layer" data-parallax="0.10">
-              ${picture({ media: previous.media, alt: previous.project.imageAlt ?? previous.project.name, sizes: '(max-width: 720px) 100vw, 50vw', focus: previous.focus })}
+      <div class="case-body wrap">
+        <section class="ed">
+          ${edHead(nextNum(), 'Context')}
+          <div class="ed__body case-context-body">
+            <p class="case-context__lead t-h2" data-reveal>${escapeHtml(firstSentence)}</p>
+            <div class="case-context__copy">
+              ${rest ? `<p class="t-body case-context" data-reveal>${escapeHtml(rest)}</p>` : ''}${founder}
             </div>
           </div>
-          <div class="portal__overlay">
-            <span class="portal__dir">← Previous</span>
-            <strong class="portal__name">${escapeHtml(previous.project.name)}</strong>
+        </section>
+
+        ${features ? `<section class="ed">
+          ${edHead(nextNum(), 'System')}
+          <div class="ed__body">
+            <ol class="case-features">${features}
+            </ol>
           </div>
-        </a>
-        <a class="portal" href="/work/${next.slug}/" data-next>
-          <div class="portal__media">
-            <div class="parallax-layer" data-parallax="0.10">
-              ${picture({ media: next.media, alt: next.project.imageAlt ?? next.project.name, sizes: '(max-width: 720px) 100vw, 50vw', focus: next.focus })}
-            </div>
+        </section>` : ''}
+
+        ${slug === 'quantara' ? `<section class="ed">
+          ${edHead(nextNum(), 'Measured')}
+          <div class="stats grid case-stats">${perf.map(stat).join('')}
           </div>
-          <div class="portal__overlay">
-            <span class="portal__dir">Next →</span>
-            <strong class="portal__name">${escapeHtml(next.project.name)}</strong>
+        </section>
+
+        <section class="ed">
+          ${edHead(nextNum(), 'Security')}
+          <div class="ed__body">
+            <p class="case-context__lead t-h2" data-reveal>Most business software stops at a password and a cookie. <span class="is-dim">Quantara doesn’t.</span></p>
+            <ul class="rows case-rows">${security.map(row).join('')}
+            </ul>
           </div>
-        </a>
+        </section>` : ''}
+
+        <section class="ed">
+          ${edHead(nextNum(), 'Outcome')}
+          <div class="ed__body">
+            <ul class="case-outcomes">${outcomeItems}
+            </ul>
+          </div>
+        </section>
+
+        <section class="ed">
+          ${edHead(nextNum(), 'Credits')}
+          <div class="ed__body">
+            <dl class="case-credits" data-reveal>
+              ${credit(['Role', project.role])}
+              ${credit(['Year', project.date])}
+              ${credit(['Stack', stackTags.join(', ')])}
+            </dl>
+            ${actions.length ? `<div class="case-actions" data-reveal style="--i:1">${actions.join('')}</div>` : ''}
+          </div>
+        </section>
+      </div>
+
+      <nav class="case-nav" aria-label="More cases">
+        <div class="case-nav__bar">
+          <div class="wrap case-nav__row grid t-label">
+            <a class="link-u" href="/work/${previous.slug}/" data-prev>← Previous: ${escapeHtml(previous.project.name)}</a>
+            <a class="link-u" href="/#work">All work</a>
+            <a class="link-u" href="/work/${next.slug}/">Next: ${escapeHtml(next.project.name)} →</a>
+          </div>
+        </div>
+        <section class="case-next-sec">
+          <a class="case-next wrap" href="/work/${next.slug}/" data-next>
+            <span class="case-next__head rail__head grid">
+              <span class="rail__idx case-next__label" aria-hidden="true" data-n="${nextNum()}"></span>
+              <span class="rail__title case-next__title t-h1"><span class="sr-only">Next case: </span>${escapeHtml(next.project.name)}</span>
+            </span>
+            <figure class="case-next__media" data-media style="view-transition-name: media-${next.slug}; view-transition-class: media">
+              ${picture({ media: next.media, alt: '', sizes: '100vw', focus: next.focus })}
+            </figure>
+          </a>
+        </section>
       </nav>
-
-      <footer class="footer-poster footer-poster--compact" data-reveal>
-        <div class="footer-poster__bar">
-          <span class="footer-poster__brand">${DOT_MARK}<span>Marco Niccolini</span></span>
-          <span class="footer-poster__mantra">Complex work. Clear systems.</span>
-          <span class="mono">© <span data-year></span> · Milano</span>
-        </div>
-      </footer>
     </main>
+    ${siteFooter(nextNum())}
     <script type="module" src="/src/case.ts"></script>
   </body>
 </html>
@@ -197,6 +250,6 @@ cases.forEach((entry, i) => {
   const previous = cases[(i - 1 + cases.length) % cases.length];
   const dir = join(root, 'work', entry.slug);
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'index.html'), page(entry, previous, next));
+  writeFileSync(join(dir, 'index.html'), page(entry, previous, next, i));
   console.log(`work/${entry.slug}/index.html`);
 });
