@@ -100,8 +100,13 @@
 
   /* Cross-document view transitions. Only the image travels; text never morphs (scaled text blurs).
      The old page lifts away, the new one settles in, and its headline words rise live underneath. */
-  @view-transition {
-    navigation: auto;
+  /* Cross-document transitions only with a fine pointer. On iOS the page snapshot is taken with one toolbar
+     state and revealed under another (the dynamic URL bar), so the page tears and re-fits; native navigation
+     plus the intro reveal is smoother there. Both pages must opt in, so touch devices simply navigate. */
+  @media (hover: hover) and (pointer: fine) {
+    @view-transition {
+      navigation: auto;
+    }
   }
   ::view-transition-old(root) {
     animation: vt-out 280ms cubic-bezier(0.4, 0, 1, 1) both;
@@ -122,31 +127,9 @@
     animation-duration: 900ms;
     animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
   }
-  /* Phones: full-page snapshots are expensive, so the page only cross-fades and the image travels faster. */
-  @media (hover: none), (pointer: coarse), (max-width: 900px) {
+  @media (hover: none), (pointer: coarse) {
     :root {
       --t-slow: 700ms;
-    }
-    ::view-transition-old(root) {
-      animation: vt-fade-out 180ms linear both;
-    }
-    ::view-transition-new(root) {
-      animation: vt-fade-in 320ms var(--ease-out) 60ms both;
-    }
-    ::view-transition-group(.media),
-    ::view-transition-old(.media),
-    ::view-transition-new(.media) {
-      animation-duration: 560ms;
-    }
-  }
-  @keyframes vt-fade-out {
-    to {
-      opacity: 0;
-    }
-  }
-  @keyframes vt-fade-in {
-    from {
-      opacity: 0;
     }
   }
   @keyframes vt-out {
