@@ -7,7 +7,8 @@ type VTEvent = Event & { viewTransition?: { ready: Promise<void>; finished: Prom
 
 /** True when this page is arriving through a same-origin view transition. Safari has no Navigation API, so fall back to the referrer. */
 function incomingTransition(): boolean {
-  if (!('startViewTransition' in document)) return false;
+  // Touch devices never run the cross-document transition (motion.css), so nothing to wait for.
+  if (!('startViewTransition' in document) || !finePointer.matches) return false;
   const nav = (window as unknown as { navigation?: { activation?: { from?: unknown } } }).navigation;
   if (nav?.activation) return Boolean(nav.activation.from);
   try {
