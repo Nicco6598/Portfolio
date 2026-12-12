@@ -109,7 +109,7 @@ function workRow(entry: Case, index: number) {
               <p class="work__meta t-label">${esc(project.date)} · ${esc(tags)}</p>
               <span class="work__go t-label">View case <span aria-hidden="true">→</span></span>
             </div>
-            <figure class="work__fig" data-media style="view-transition-name: media-${slug}; view-transition-class: media">
+            <figure class="work__fig" data-media data-vt="media-${slug}">
               ${picture({ media: entry.media, alt: project.imageAlt ?? project.name, sizes: '(max-width: 900px) 100vw, 50vw', focus: entry.focus, eager: index === 0 }).replace('<img ', '<img data-parallax ')}
             </figure>
           </a>`;

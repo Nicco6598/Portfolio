@@ -27,7 +27,7 @@ picture { display: block; }
 .intro__top .t-body { max-width: 52ch; }
 .intro__figure { order: 2; position: relative; margin: 0; aspect-ratio: 4 / 5; max-height: 86svh; overflow: clip; background: #0c0c0c; }
 .intro__figure img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%; }
-.intro__figure img[data-parallax] { height: 120%; margin-top: -10%; }
+@media (hover: hover) and (pointer: fine) { .intro__figure img[data-parallax] { height: 120%; margin-top: -10%; } }
 .numbers { order: 3; }
 .numbers__item { display: flex; flex-direction: column; gap: 8px; padding-block: 16px; border-top: 1px solid var(--line); }
 .numbers__n { font-weight: 300; font-size: clamp(40px, 11vw, 72px); line-height: 1; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
@@ -62,7 +62,7 @@ picture { display: block; }
 .work__go span { display: inline-block; transition: transform var(--t-med) var(--ease-out); }
 .work__fig { grid-column: 1 / -1; position: relative; margin: 0; overflow: clip; background: #0c0c0c; aspect-ratio: 3 / 2; }
 .work__fig img { width: 100%; object-fit: cover; }
-.work__fig img[data-parallax] { height: 120%; margin-top: -10%; }
+@media (hover: hover) and (pointer: fine) { .work__fig img[data-parallax] { height: 120%; margin-top: -10%; } }
 .work__fig picture { transition: transform 1.1s var(--ease-out); }
 @media (min-width: 900px) {
   .work { padding-block: 48px; align-items: stretch; }

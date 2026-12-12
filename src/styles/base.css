@@ -24,10 +24,11 @@
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
 html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scrollbar-width: thin; scrollbar-color: var(--faint) var(--bg); }
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+/* Smooth only once the page is ready: a smooth initial jump to /#anchor would slide under the view transition. */
+@media (prefers-reduced-motion: no-preference) { html[data-ready] { scroll-behavior: smooth; } }
 html { scroll-padding-top: 64px; }
 body {
-  min-height: 100vh;
+  min-height: 100svh;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--sans);

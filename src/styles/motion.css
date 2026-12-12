@@ -56,9 +56,20 @@
   img[data-parallax] {
     display: block;
     width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Image arriving through a view transition: it is already in place, no fade or scale on top of the morph. */
+  html[data-js] [data-media].is-vt img {
+    transition: none;
+  }
+
+  /* Parallax only with a fine pointer (motion.ts fallback follows the same rule). */
+  @media (hover: hover) and (pointer: fine) {
+  img[data-parallax] {
     height: 120%;
     margin-top: -10%;
-    object-fit: cover;
     will-change: translate;
   }
 
@@ -76,6 +87,7 @@
         translate: 0 8%;
       }
     }
+  }
   }
 
   /* Topbar hide on scroll down (class toggled by motion.ts). */
@@ -109,6 +121,33 @@
     overflow: clip;
     animation-duration: 900ms;
     animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+  }
+  /* Phones: full-page snapshots are expensive, so the page only cross-fades and the image travels faster. */
+  @media (hover: none), (pointer: coarse), (max-width: 900px) {
+    :root {
+      --t-slow: 700ms;
+    }
+    ::view-transition-old(root) {
+      animation: vt-fade-out 180ms linear both;
+    }
+    ::view-transition-new(root) {
+      animation: vt-fade-in 320ms var(--ease-out) 60ms both;
+    }
+    ::view-transition-group(.media),
+    ::view-transition-old(.media),
+    ::view-transition-new(.media) {
+      animation-duration: 560ms;
+    }
+  }
+  @keyframes vt-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes vt-fade-in {
+    from {
+      opacity: 0;
+    }
   }
   @keyframes vt-out {
     to {
