@@ -23,7 +23,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
-html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scrollbar-width: thin; scrollbar-color: var(--faint) var(--bg); }
+html { background: var(--bg); -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scrollbar-width: thin; scrollbar-color: var(--faint) var(--bg); }
 /* Smooth only once the page is ready: a smooth initial jump to /#anchor would slide under the view transition. */
 @media (prefers-reduced-motion: no-preference) { html[data-ready] { scroll-behavior: smooth; } }
 html { scroll-padding-top: 64px; }
@@ -137,6 +137,8 @@ html.is-scrolled-down .topbar { transform: translateY(-100%); }
   @keyframes topbar-progress { to { transform: scaleX(1); } }
 }
 @supports not (animation-timeline: scroll()) { .topbar__progress { display: none; } }
+/* Touch: the scroll range changes whenever the iOS URL bar resizes, so the hairline would twitch. */
+@media (hover: none), (pointer: coarse) { .topbar__progress { display: none; } }
 
 /* Mobile menu */
 .topbar__menu {
@@ -146,7 +148,8 @@ html.is-scrolled-down .topbar { transform: translateY(-100%); }
 @media (max-width: 899px) { .topbar__menu { display: inline-flex; align-items: center; } }
 .menu {
   position: fixed; inset: 0; z-index: 49; display: flex; flex-direction: column; justify-content: space-between;
-  padding-block: 112px 32px; background: var(--bg); color: var(--ink);
+  padding-block: 112px max(32px, calc(env(safe-area-inset-bottom) + 16px)); background: var(--bg); color: var(--ink);
+  overscroll-behavior: contain;
   visibility: hidden; opacity: 0; transition: opacity var(--t-med) var(--ease-out), visibility 0s linear var(--t-med);
 }
 html.menu-open .menu { visibility: visible; opacity: 1; transition: opacity var(--t-med) var(--ease-out); }

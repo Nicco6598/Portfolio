@@ -47,7 +47,7 @@ picture { display: block; }
 .work-list { border-bottom: 1px solid var(--line); }
 .work {
 /* Return target from a case (#w-slug): a non-focusable span, so Chrome scrolls without focusing the link. */
-.work__idx { scroll-margin-top: 20vh; }
+.work__idx { scroll-margin-top: 20svh; }
   display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--pad); row-gap: 24px;
   padding-block: 32px; border-top: 1px solid var(--line);
 }
