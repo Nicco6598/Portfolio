@@ -5,9 +5,12 @@
 ## In one paragraph
 Marco designs and engineers products end to end: research on site with the people who use them, interface design, Rust and TypeScript engineering, security and release. He writes the critical code himself (money, sync, security) and runs a fleet of AI agents for the rest, behind strict automated gates. Quantara went from first commit to 4 live railway sites in eight months.
 
+## Why not build it in-house with AI?
+For simple tools, companies should. For critical, vertical work the hard part is domain knowledge that compounds on site and someone who answers for the software every day. That is what Semantics sells.
+
 ## Semantics (founded 2026, Milano)
 - Website: https://wearesemantics.com/
-- What it does: its own operational software products, plus custom software for companies in Italy and Europe (sviluppo software su misura, SaaS operativi, product design, AI pragmatica).
+- What it does: vertical SaaS built with people from the industry, delivered with setup, data migration from Excel and legacy ERPs, AI automations around the product, and team adoption. Also custom software for companies in Italy and Europe (sviluppo software su misura, migrazione dati, automazioni AI).
 - Products:
   - **Quantara** — live on 4 railway sites. Progress billing (SAL), costs and margins per tariff item, documents, audit trail for railway contractors.
   - **Kora** — in development. Condominium life: assembly votes by millesimi, water readings, fire-safety registers.
@@ -27,8 +30,11 @@ Most business software stops at a password and a session cookie. Quantara:
 - binds sign-in to the device's security chip (TPM): a stolen password alone opens nothing;
 - uses hybrid post-quantum cryptography (X25519 + ML-KEM-768 key exchange; Ed25519 + ML-DSA-65 dual signatures), ahead of the NIST 2030 migration deadline;
 - computes money in Rust, balanced to the cent and checked against golden fixtures;
-- keeps an append-only history that cannot be rewritten, with an exclusive lock on SAL edits;
-- keeps data in the EU, isolates each company, and signs acceptances on the device.
+- keeps an audit log the database refuses to edit or delete, records every price change with its reason, and locks SAL edits exclusively;
+- encrypts data, hosts it only in the EU, isolates each company, and signs acceptances on the device.
+
+## Quantara: why it is hard to copy
+Numbers verifiable on every exported SAL, railway price lists already extracted and checked, domain rules learned on site.
 
 ## Selected case studies
 - [Quantara — operations OS for railway infrastructure](https://www.marconiccolini.com/work/quantara/) — Rust, Tauri, TypeScript, SQLite. 2026.

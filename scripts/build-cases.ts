@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { SITE_URL, cases, type Case } from '../src/content.ts';
 import { escapeHtml, picture } from '../src/core/media.ts';
 import { splitWords } from '../src/core/split.ts';
-import { HEAD_SCRIPT, perf, row, security, siteFooter, stat, topbar } from '../src/markup.ts';
+import { HEAD_SCRIPT, moat, moatIntro, perf, row, security, siteFooter, stat, topbar } from '../src/markup.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -192,6 +192,15 @@ function page(entry: Case, previous: Case, next: Case, index: number) {
           <div class="ed__body">
             <p class="case-context__lead t-h2" data-reveal>Most business software stops at a password and a cookie. <span class="is-dim">Quantara doesn’t.</span></p>
             <ul class="rows case-rows">${security.map(row).join('')}
+            </ul>
+          </div>
+        </section>
+
+        <section class="ed">
+          ${edHead(nextNum(), 'Hard to copy')}
+          <div class="ed__body">
+            <p class="case-context__lead t-h2" data-reveal>${moatIntro}</p>
+            <ul class="rows case-rows">${moat.map(row).join('')}
             </ul>
           </div>
         </section>` : ''}

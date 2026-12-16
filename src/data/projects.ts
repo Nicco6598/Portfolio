@@ -36,7 +36,7 @@ export const projects: Project[] = [
       'Local-first: the numbers live in SQLite on the desktop and are computed in Rust, balanced to the cent against golden fixtures',
       'Margin per tariff item, straight from invoices (actual cost) and delivery notes (committed cost)',
       'Append-only audit and an exclusive lock on every SAL: no silent merges, no last-write-wins',
-      'Works offline for three days on a site with no signal, then syncs 38 tables to the cloud in real time',
+      'Works offline for three days on a site with no signal, then syncs to the cloud',
       'AI explains the control findings; it never certifies a number'
     ],
     outcomes: [

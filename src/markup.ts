@@ -15,9 +15,10 @@ const MENU = `
       <nav class="menu__nav wrap" aria-label="Menu">
         <a class="menu__link" href="#work" style="--i:0"><span class="menu__n">01</span>Work</a>
         <a class="menu__link" href="#semantics" style="--i:1"><span class="menu__n">02</span>Semantics</a>
-        <a class="menu__link" href="#engineering" style="--i:2"><span class="menu__n">03</span>Engineering</a>
-        <a class="menu__link" href="#method" style="--i:3"><span class="menu__n">04</span>Method</a>
-        <a class="menu__link" href="#contact" style="--i:4"><span class="menu__n">05</span>Contact</a>
+        <a class="menu__link" href="#playbook" style="--i:2"><span class="menu__n">03</span>Playbook</a>
+        <a class="menu__link" href="#engineering" style="--i:3"><span class="menu__n">04</span>Engineering</a>
+        <a class="menu__link" href="#method" style="--i:4"><span class="menu__n">05</span>Method</a>
+        <a class="menu__link" href="#contact" style="--i:5"><span class="menu__n">06</span>Contact</a>
       </nav>
       <div class="menu__foot wrap t-label">
         <span>CEO, Semantics · Milano</span>
@@ -40,6 +41,7 @@ export const topbar = ({ page, backHref }: TopbarOptions) => `
             ? `<nav class="topbar__nav" aria-label="Primary">
           <a href="#work">Work</a>
           <a href="#semantics">Semantics</a>
+          <a href="#playbook">Playbook</a>
           <a href="#engineering">Engineering</a>
           <a href="#method">Method</a>
           <a href="#contact">Contact</a>
@@ -60,7 +62,7 @@ export const siteFooter = (index = '04') => `
         <div class="rail__head grid">
           ${railIdx(index)}
           <div class="site-footer__main">
-            <p class="t-label is-dim">Working on something hard?</p>
+            <p class="t-label is-dim">Still running it on Excel?</p>
             <button class="contact__hello" type="button" data-mail-open data-m="${btoa([...'nicco6598@gmail.com'].reverse().join(''))}">Say hello <span aria-hidden="true">↗</span></button>
             <p class="contact__note t-label" data-mail-note aria-live="polite" hidden></p>
           </div>
@@ -130,7 +132,7 @@ const experience = [
     items: [
       'Quantara live across 4 active railway sites',
       'Kora and Sygil in development, alongside client software',
-      'Strategy, UI/UX, and full-stack engineering under one roof',
+      'Product, sales and engineering, from the first call to go-live',
     ],
   },
   {
@@ -161,7 +163,7 @@ const numbers = [
   { n: '2026', count: false, cap: 'Semantics founded' },
 ];
 
-const capabilities = ['Operational SaaS', 'Custom software', 'Product design', 'Pragmatic AI'];
+const capabilities = ['Vertical SaaS', 'Setup & legacy migration', 'AI automations', 'Team adoption'];
 
 const products = [
   { name: 'Quantara', status: 'Live · 4 railway sites', desc: 'Cost and document control for railway contractors.' },
@@ -194,9 +196,22 @@ export const stat = (s: Stat, i: number) => `
 export const security: [string, string][] = [
   ['Sign-in bound to the machine', 'The login key is generated inside the PC’s security chip and never leaves it. A stolen password, on its own, opens nothing.'],
   ['Post-quantum, already', 'Connections negotiate hybrid X25519 + ML-KEM-768 key exchange. Every licence carries two signatures, Ed25519 and ML-DSA-65: forging one means breaking both. Years ahead of the 2030 NIST deadline.'],
-  ['Numbers that cannot drift', 'Totals are computed in Rust on the desktop and balanced to the cent against golden fixtures. AI explains a finding; it never certifies a number.'],
-  ['History you cannot rewrite', 'Append-only audit and an exclusive lock on every SAL. No silent merges, no last-write-wins.'],
-  ['Your data, in Europe, alone', 'EU-only hosting, each company isolated from the next, legal acceptances signed by the device. Works offline for three days on a site with no signal.'],
+  ['History you cannot rewrite', 'The audit log is locked at the database: no edits, no deletes. Every SAL takes an exclusive lock. No silent merges, no last-write-wins.'],
+  ['Encrypted, in Europe, under your control', 'Data is encrypted and hosted only in the EU, each company isolated from the next, legal acceptances signed by the device. It keeps working for three days on a site with no signal.'],
+];
+export const moatIntro = 'Code can be copied in a weekend. <span class="is-dim">Eight months on railway sites can’t.</span>';
+export const moat: [string, string][] = [
+  ['Numbers anyone can check', 'Every exported SAL can be checked against the engine that produced it. If a single cent is off, it says so. Nobody has to trust the total.'],
+  ['The price lists, already done', 'The railway price lists are already in, checked to the cent. Anyone else starts from the PDFs.'],
+  ['Rules you only learn on site', 'The billing rules nobody writes down, learned from the people who apply them and pinned down as tests. None of it shows up in a demo.'],
+  ['A history worth keeping', 'Every SAL, every price change and the reason behind it, backed up and ready to import. The longer a company works on Quantara, the more its own history is worth.'],
+];
+const playbook: [string, string][] = [
+  ['Someone from the trade', 'Every product starts with a person who has done the job for years. We know where it hurts, and who signs, before we write a line of code.'],
+  ['Design partners, not beta testers', 'The first three to five companies run it on their real data, at a locked price, with a review every two weeks. They shape the product. We earn the right to publish their numbers.'],
+  ['The migration is the onboarding', 'Most firms run on Excel and an ERP older than their interns. We clean the data, move it across and connect the systems they already pay for. Nobody is left alone with an empty screen.'],
+  ['Automations around the core', 'Once inside, you see the work nobody bought software for: the same email forty times, PDFs retyped by hand, the Friday report. Small AI agents take it over. The core still does the maths.'],
+  ['Adoption is the metric', 'Software rarely gets cancelled because it fails. It gets cancelled because people drift back to the spreadsheet. We train the team on their own files until they stop.'],
 ];
 const principles: [string, string][] = [
   ['Field first', 'I sit with project managers and site accountants before I draw a screen. The product speaks their words.'],
@@ -215,7 +230,7 @@ export function homeContent() {
       <section class="hero wrap" aria-label="Introduction">
         <h1 class="hero__name t-display" data-split data-reveal data-intro>${splitWords('Marco Niccolini')}</h1>
         <div class="hero__meta grid t-label">
-          <span>Product engineer &amp; designer</span>
+          <span>Founder &amp; product engineer</span>
           <a class="link-u" href="https://wearesemantics.com/" target="_blank" rel="noreferrer">CEO, Semantics ↗</a>
           <span>Milano, Italy</span>
           <a class="link-u" href="#work">Selected work ↓</a>
@@ -223,8 +238,8 @@ export function homeContent() {
         <div class="intro grid" id="about">
           <div class="intro__text">
             <div class="intro__top" data-reveal>
-              <p class="intro__statement t-h2">I build software for work that cannot stop.</p>
-              <p class="t-body">Before founding Semantics I built enterprise blockchain and high-performance web products at Capgemini Engineering, then shipped my own products end to end as an independent. Today I lead Semantics, a product studio in Milano.</p>
+              <p class="intro__statement t-h2">I build software for one industry at a time, and I don’t leave until the Excel file is closed.</p>
+              <p class="t-body">Every product starts with someone who does the job. I design it, write the critical code, move the data out of old ERPs and twelve-tab spreadsheets, and sit with the team until the old file stays shut. Before Semantics, I built enterprise software at Capgemini Engineering.</p>
               <a class="btn btn--primary" href="#contact">Let’s talk</a>
             </div>
             <div class="numbers">
@@ -255,8 +270,8 @@ export function homeContent() {
       <section class="sem" id="semantics" aria-labelledby="sem-heading">
         <div class="wrap sem__in">
           <p class="sem__idx" aria-hidden="true">02</p>
-          <h2 class="sem__title t-h1" id="sem-heading" data-split data-reveal>${splitWords('Software for work that cannot stop.')}</h2>
-          <p class="sem__lead t-body" data-reveal style="--i:2">Semantics is the product studio I founded in Milano in 2026. Strategy, design and engineering under one roof: our own products, and software for companies whose work cannot stop.</p>
+          <h2 class="sem__title t-h1" id="sem-heading" data-split data-reveal>${splitWords('One industry. One product. Everything around it.')}</h2>
+          <p class="sem__lead t-body" data-reveal style="--i:2">Semantics is the product studio I founded in Milano in 2026. We build software the way Italian companies actually buy it: installed, migrated, wired into what they already run, and in use by Monday.</p>
           <ul class="sem__products">
             ${products
               .map(
@@ -274,8 +289,19 @@ export function homeContent() {
         </div>
       </section>
 
+      <section class="rail play" id="playbook" aria-labelledby="play-heading">
+        <div class="wrap">${railHead('03', 'Why not build it yourself?', 'play-heading')}
+          <div class="rows-block grid">
+            <p class="rows-block__intro t-h2" data-reveal>With AI, any company can build its own software. For simple tools, it should. <span class="is-dim">Anyone can buy boots and download the map. On the hard routes, people still hire a guide.</span></p>
+            <p class="rows-block__body t-body" data-reveal style="--i:1">Not because the map is wrong. Because the guide has walked that ridge a hundred times, and is tied to the same rope. Easy trails you walk alone. Where a wrong number costs a contract, you want someone who knows the ground and is on the rope with you. Every season on site, that gap gets wider. When something slips at seven in the morning, we pick up the phone.</p>
+            <ul class="rows">${playbook.map(row).join('')}
+            </ul>
+          </div>
+        </div>
+      </section>
+
       <section class="rail eng" id="engineering" aria-labelledby="eng-heading">
-        <div class="wrap">${railHead('03', 'Fast, and hard to break.', 'eng-heading')}
+        <div class="wrap">${railHead('04', 'Fast, hard to break, harder to copy.', 'eng-heading')}
           <div class="stats grid">${perf.map(stat).join('')}
           </div>
           <div class="rows-block grid">
@@ -283,11 +309,16 @@ export function homeContent() {
             <ul class="rows">${security.map(row).join('')}
             </ul>
           </div>
+          <div class="rows-block grid">
+            <p class="rows-block__intro t-h2" data-reveal>${moatIntro}</p>
+            <ul class="rows">${moat.map(row).join('')}
+            </ul>
+          </div>
         </div>
       </section>
 
       <section class="rail method" id="method" aria-labelledby="method-heading">
-        <div class="wrap">${railHead('04', 'One founder. A fleet of agents.', 'method-heading')}
+        <div class="wrap">${railHead('05', 'One founder. A fleet of agents.', 'method-heading')}
           <div class="rows-block grid">
             <p class="rows-block__intro t-h2" data-reveal>I design the system and write the critical code myself: money, sync, security. <span class="is-dim">AI agents I orchestrate build the rest, and nothing ships until it clears the gates.</span></p>
           </div>
@@ -301,7 +332,7 @@ export function homeContent() {
       </section>
 
       <section class="rail exp" id="experience" aria-labelledby="exp-heading">
-        <div class="wrap">${railHead('05', 'Track record', 'exp-heading')}
+        <div class="wrap">${railHead('06', 'Track record', 'exp-heading')}
           ${experience
             .map(
               (row, i) => `
