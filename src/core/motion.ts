@@ -71,24 +71,6 @@ function initSharedMedia() {
   });
 }
 
-const numberFormat = new Intl.NumberFormat('en-GB');
-
-function startCount(el: HTMLElement) {
-  const target = Number(el.dataset.count);
-  if (!Number.isFinite(target)) return;
-  const final = numberFormat.format(target);
-  const start = performance.now();
-  const duration = 1100;
-  const step = (now: number) => {
-    const t = Math.min(1, (now - start) / duration);
-    const eased = 1 - Math.pow(1 - t, 3);
-    el.textContent = numberFormat.format(Math.round(target * eased));
-    if (t < 1) requestAnimationFrame(step);
-    else el.textContent = final;
-  };
-  requestAnimationFrame(step);
-}
-
 /** Fallback for browsers without scroll-driven animations: one rAF-throttled listener, cached geometry. */
 function initParallaxFallback() {
   if (CSS.supports('animation-timeline: view()') || !finePointer.matches) return;
@@ -115,7 +97,7 @@ function initParallaxFallback() {
       const b = boxes.get(img);
       if (!b) continue;
       const p = Math.min(1, Math.max(0, (sy + vh - b.top) / (vh + b.h)));
-      img.style.translate = `0 ${(-8 + 16 * p).toFixed(3)}%`;
+      img.style.translate = `0 ${(-4 + 8 * p).toFixed(3)}%`;
     }
   };
   const schedule = () => {
@@ -233,20 +215,11 @@ export function initMotion() {
 
   const targets = [...document.querySelectorAll<HTMLElement>('[data-reveal], [data-media]')];
   const intro = [...document.querySelectorAll<HTMLElement>('[data-intro]')];
-  const counts = [...document.querySelectorAll<HTMLElement>('[data-count]')];
 
   if (reduceQuery.matches || !('IntersectionObserver' in window)) {
     for (const el of [...targets, ...intro]) el.classList.add('is-in');
-    for (const el of counts) el.textContent = numberFormat.format(Number(el.dataset.count));
     root.dataset.ready = '';
     return;
-  }
-
-  for (const el of counts) {
-    const final = numberFormat.format(Number(el.dataset.count));
-    el.style.minWidth = `${final.length}ch`;
-    el.style.display ||= 'inline-block';
-    el.textContent = numberFormat.format(0);
   }
 
   initSharedMedia();
@@ -260,14 +233,12 @@ export function initMotion() {
         const el = entry.target as HTMLElement;
         el.classList.add('is-in');
         observer.unobserve(el);
-        if (el.dataset.count !== undefined) startCount(el);
       }
     },
     { threshold: 0.12, rootMargin: '0px 0px -8% 0px' },
   );
   const introSet = new Set(intro);
   for (const el of targets) if (!introSet.has(el) && !el.classList.contains('is-in')) observer.observe(el);
-  for (const el of counts) observer.observe(el);
 
   // Safety net: never leave something in view hidden if the observer fires late.
   window.setTimeout(() => {

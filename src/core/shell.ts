@@ -1,5 +1,4 @@
-import '@fontsource-variable/geist';
-import '@fontsource-variable/geist-mono';
+import { initLine } from './line';
 import { initMotion } from './motion';
 
 export const isTyping = (target: EventTarget | null) =>
@@ -54,9 +53,8 @@ async function openMail() {
   // The headline stays as it is; feedback lives in the small note under it.
   if (note) {
     note.textContent = copied ? 'Address copied · opening your mail app' : 'Opening your mail app';
-    note.hidden = false;
     window.clearTimeout(Number(note.dataset.timer));
-    note.dataset.timer = String(window.setTimeout(() => (note.hidden = true), 5000));
+    note.dataset.timer = String(window.setTimeout(() => (note.textContent = 'I reply within 72 hours.'), 5000));
   }
 }
 
@@ -96,6 +94,10 @@ export function createShell() {
   });
   initMotion();
   initMenu();
+  // The page is readable without it: the line waits for the first paint.
+  const draw = () => requestAnimationFrame(() => setTimeout(initLine, 0));
+  if ((document as Document & { prerendering?: boolean }).prerendering) document.addEventListener('prerenderingchange', draw, { once: true });
+  else draw();
   document.addEventListener('click', (event) => {
     if ((event.target as Element).closest('[data-mail-open]')) void openMail();
   });

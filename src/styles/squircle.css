@@ -1,0 +1,19 @@
+/* Squircles. corner-shape is not everywhere yet (Safari, Firefox), so the superellipse is a mask made of four SVG
+   corners and two bars, painted on ::before: every browser draws the same curve and focus rings stay whole.
+   Use: .squircle + --fill, --sq (corner size). Outlined variant: --edge. */
+:root {
+  --sq-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M100 100L0 100L0.1 76.2L0.2 66.9L0.5 59.9L0.9 54.1L1.4 49L2.1 44.5L2.8 40.4L3.7 36.7L4.7 33.3L5.8 30.1L7 27.2L8.4 24.4L9.9 21.9L11.5 19.5L13.3 17.3L15.2 15.2L17.3 13.3L19.5 11.5L21.9 9.9L24.4 8.4L27.2 7L30.1 5.8L33.3 4.7L36.7 3.7L40.4 2.8L44.5 2.1L49 1.4L54.1 0.9L59.9 0.5L66.9 0.2L76.2 0.1L100 0Z'/%3E%3C/svg%3E");
+  --sq-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100L100 100L99.9 76.2L99.8 66.9L99.5 59.9L99.1 54.1L98.6 49L97.9 44.5L97.2 40.4L96.3 36.7L95.3 33.3L94.2 30.1L93 27.2L91.6 24.4L90.1 21.9L88.5 19.5L86.7 17.3L84.8 15.2L82.7 13.3L80.5 11.5L78.1 9.9L75.6 8.4L72.8 7L69.9 5.8L66.7 4.7L63.3 3.7L59.6 2.8L55.5 2.1L51 1.4L45.9 0.9L40.1 0.5L33.1 0.2L23.8 0.1L0 0Z'/%3E%3C/svg%3E");
+  --sq-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M100 0L0 0L0.1 23.8L0.2 33.1L0.5 40.1L0.9 45.9L1.4 51L2.1 55.5L2.8 59.6L3.7 63.3L4.7 66.7L5.8 69.9L7 72.8L8.4 75.6L9.9 78.1L11.5 80.5L13.3 82.7L15.2 84.8L17.3 86.7L19.5 88.5L21.9 90.1L24.4 91.6L27.2 93L30.1 94.2L33.3 95.3L36.7 96.3L40.4 97.2L44.5 97.9L49 98.6L54.1 99.1L59.9 99.5L66.9 99.8L76.2 99.9L100 100Z'/%3E%3C/svg%3E");
+  --sq-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0L100 0L99.9 23.8L99.8 33.1L99.5 40.1L99.1 45.9L98.6 51L97.9 55.5L97.2 59.6L96.3 63.3L95.3 66.7L94.2 69.9L93 72.8L91.6 75.6L90.1 78.1L88.5 80.5L86.7 82.7L84.8 84.8L82.7 86.7L80.5 88.5L78.1 90.1L75.6 91.6L72.8 93L69.9 94.2L66.7 95.3L63.3 96.3L59.6 97.2L55.5 97.9L51 98.6L45.9 99.1L40.1 99.5L33.1 99.8L23.8 99.9L0 100Z'/%3E%3C/svg%3E");
+}
+.squircle { position: relative; isolation: isolate; border-radius: 0; background: none; --sq: 24px; }
+.squircle::before, .squircle--line::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; background: var(--fill); pointer-events: none;
+  --bar: linear-gradient(#000 0 0);
+  -webkit-mask: var(--sq-tl) 0 0 / var(--sq) var(--sq), var(--sq-tr) 100% 0 / var(--sq) var(--sq), var(--sq-bl) 0 100% / var(--sq) var(--sq), var(--sq-br) 100% 100% / var(--sq) var(--sq), var(--bar) 50% 0 / calc(100% - var(--sq) * 2 + 1px) 100%, var(--bar) 0 50% / 100% calc(100% - var(--sq) * 2 + 1px);
+  mask: var(--sq-tl) 0 0 / var(--sq) var(--sq), var(--sq-tr) 100% 0 / var(--sq) var(--sq), var(--sq-bl) 0 100% / var(--sq) var(--sq), var(--sq-br) 100% 100% / var(--sq) var(--sq), var(--bar) 50% 0 / calc(100% - var(--sq) * 2 + 1px) 100%, var(--bar) 0 50% / 100% calc(100% - var(--sq) * 2 + 1px);
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+.squircle--line::before { background: var(--edge); }
+.squircle--line::after { inset: 1.5px; --sq: 22.5px; background: var(--bg); }

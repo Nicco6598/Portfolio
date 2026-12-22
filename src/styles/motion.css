@@ -2,7 +2,7 @@
 @media (prefers-reduced-motion: no-preference) {
   html[data-js] [data-reveal] {
     opacity: 0;
-    translate: 0 24px;
+    translate: 0 16px;
     transition:
       opacity var(--t-slow) var(--ease-out) calc(min(var(--i, 0), 8) * 70ms),
       translate var(--t-slow) var(--ease-out) calc(min(var(--i, 0), 8) * 70ms);
@@ -22,8 +22,8 @@
     display: inline-block;
     overflow: clip;
     vertical-align: top;
-    padding-bottom: 0.08em;
-    margin-bottom: -0.08em;
+    padding: 0.08em 0.06em 0.16em 0;
+    margin: -0.08em -0.06em -0.16em 0;
   }
   [data-split] .w__i {
     display: inline-block;
@@ -53,12 +53,6 @@
     scale: 1;
   }
 
-  img[data-parallax] {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
 
   /* Image arriving through a view transition: it is already in place, no fade or scale on top of the morph. */
   html[data-js] [data-media].is-vt img {
@@ -68,8 +62,8 @@
   /* Parallax only with a fine pointer (motion.ts fallback follows the same rule). */
   @media (hover: hover) and (pointer: fine) {
   img[data-parallax] {
-    height: 120%;
-    margin-top: -10%;
+    height: 110%;
+    margin-top: -4%;
     will-change: translate;
   }
 
@@ -81,13 +75,88 @@
     }
     @keyframes parallax {
       from {
-        translate: 0 -8%;
+        translate: 0 -4%;
       }
       to {
-        translate: 0 8%;
+        translate: 0 4%;
       }
     }
   }
+  }
+
+  /* Hero: the two halves of the name rise, Marco settles, then the page scroll pulls them apart. */
+  html[data-js] .hero__first > span,
+  html[data-js] .hero__last > span {
+    transform: translateY(130%);
+  }
+  .hero__first,
+  .hero__last {
+    overflow: clip;
+    overflow-clip-margin: 0;
+  }
+  html[data-ready] .hero__first > span,
+  html[data-ready] .hero__last > span {
+    transform: none;
+    transition: transform 1.1s var(--ease-out);
+  }
+  html[data-ready] .hero__last > span {
+    transition-delay: 110ms;
+  }
+  html[data-js] .hero__copy {
+    opacity: 0;
+  }
+  html[data-ready] .hero__copy {
+    opacity: 1;
+    transition: opacity var(--t-slow) var(--ease-out) 420ms;
+  }
+  html[data-js] .map__line i {
+    transform: scaleX(0);
+    transition: transform 1.4s var(--ease-out) 250ms;
+  }
+  html[data-js] .is-in .map__line i {
+    transform: scaleX(var(--at));
+  }
+  .menu__link {
+    opacity: 0;
+    translate: 0 28px;
+    transition:
+      opacity 400ms var(--ease-out),
+      translate 500ms var(--ease-out);
+  }
+  .menu-open .menu__link {
+    opacity: 1;
+    translate: none;
+    transition-delay: calc(120ms + var(--i) * 45ms);
+  }
+
+  /* Scroll-driven, on the compositor. Browsers without it simply keep the names still. */
+  @supports (animation-timeline: view()) and (animation-timeline: scroll()) {
+    /* The first name slides behind Marco. */
+    @media (hover: hover) and (min-width: 900px) {
+      .hero__first {
+        animation: part linear both;
+        animation-timeline: scroll();
+        animation-range: 0 100svh;
+      }
+    }
+    @keyframes part {
+      to {
+        transform: translateX(16vw);
+      }
+    }
+    .pace svg {
+      animation: count linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 55%;
+    }
+    @keyframes count {
+      from {
+        clip-path: inset(0 100% 0 0);
+      }
+      to {
+        clip-path: inset(0);
+      }
+    }
   }
 
   /* Topbar hide on scroll down (class toggled by motion.ts). */
@@ -95,7 +164,10 @@
     transition: transform var(--t-med) var(--ease-out);
   }
   html.is-scrolled-down .topbar {
-    transform: translateY(-100%);
+    transform: translateY(-110%);
+  }
+  html.menu-open .topbar {
+    transform: none;
   }
 
   /* Cross-document view transitions. Only the image travels; text never morphs (scaled text blurs).

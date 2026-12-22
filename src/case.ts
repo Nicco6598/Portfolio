@@ -15,7 +15,6 @@ const back = () => {
 document.addEventListener('click', (event) => {
   const act = (event.target as Element).closest<HTMLElement>('[data-act]')?.dataset.act;
   if (act === 'back') back();
-  else if (act === 'prev') go('[data-prev]');
   else if (act === 'next') go('[data-next]');
 });
 
@@ -30,9 +29,6 @@ window.addEventListener('keydown', (event) => {
     case 'n':
     case 'arrowright':
       go('[data-next]');
-      break;
-    case 'p':
-      go('[data-prev]');
       break;
     default:
       return;

@@ -6,7 +6,7 @@ import { escapeHtml } from './media.ts';
  */
 export function splitWords(text: string, start = 0): string {
   return text
-    .split(/\s+/)
+    .split(/ +/)
     .filter(Boolean)
     .map((word, i) => `<span class="w"><span class="w__i" style="--i:${start + i}">${escapeHtml(word)}</span></span>`)
     .join(' ');

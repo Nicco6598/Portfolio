@@ -1,4 +1,5 @@
 /* Entry stylesheet: the design system lives in DESIGN.md, the rules in src/styles/. */
+@import './styles/squircle.css';
 @import './styles/base.css';
 @import './styles/motion.css';
 @import './styles/home.css';
